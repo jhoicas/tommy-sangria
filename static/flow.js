@@ -12,7 +12,7 @@
 
   const source = svgs.map((s) => s.querySelector("path").getAttribute("d"));
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let parts = [], marks = [], rim = 0, vh = 0, max = 1, tipHalf = 0;
+  let parts = [], marks = [], rim = 0, base = 0, vh = 0, max = 1, tipHalf = 0;
   let current = null, frame = 0, last = 0;
 
   const scaled = (d, w, h) => {
@@ -45,6 +45,8 @@
     });
     const g = glass.getBoundingClientRect();
     rim = g.top + y0 + g.height * .07;
+    // Altura de la punta sin haber bajado: siempre debe verse caer algo desde la copa de la portada.
+    base = Math.max(vh * .62, Math.min(vh * .94, parts[0].top + parts[0].h * .4));
     tipHalf = tip.getBoundingClientRect().width / 2;
   }
 
@@ -55,7 +57,7 @@
     while (i < p.length - 1 && p[i][0] < y) i++;
     const [ya, la, xa] = p[i - 1], [yb, lb, xb] = p[i];
     const t = yb > ya ? Math.min(1, Math.max(0, (y - ya) / (yb - ya))) : 1;
-    return [la + (lb - la) * t, xa + (xb - xa) * t];
+    return [la + (lb - la) * t, xa + (xb - xa) * t, Math.atan2(xb - xa, yb - ya)];
   }
 
   function draw(y) {
@@ -64,9 +66,9 @@
       const local = y - part.top;
       let shown = local <= 0 ? 0 : part.len + 2;
       if (local > 0 && local < part.h) {
-        const [len, x] = at(part, local);
+        const [len, x, angle] = at(part, local);
         shown = len;
-        head = [part.left + x, y];
+        head = [part.left + x, y, angle];
       }
       if (shown !== part.shown) {
         part.shown = shown;
@@ -76,16 +78,16 @@
     for (const [el, top] of marks) el.classList.toggle("on", y >= top);
     const visible = head && y < rim;
     tip.style.visibility = visible ? "visible" : "hidden";
-    if (visible) tip.style.transform = `translate(${(head[0] - tipHalf).toFixed(1)}px, ${(head[1] - tipHalf * .7).toFixed(1)}px)`;
+    if (visible) tip.style.transform = `translate(${(head[0] - tipHalf).toFixed(1)}px, ${(head[1] - tipHalf * .7).toFixed(1)}px) rotate(${(-head[2]).toFixed(3)}rad)`;
     const range = Math.max(40, Math.min(vh * .45, max + vh - rim - 20));
     const level = Math.min(1, Math.max(0, (y - rim) / range));
     liquid.style.transform = `translateY(${((1 - level) * 310).toFixed(1)}px)`;
   }
 
-  // La punta va al 62 % de la pantalla y llega al final de la página con el final del scroll.
+  // La punta va por debajo de la mitad de la pantalla y llega al final de la página con el final del scroll.
   const target = () => {
     const s = Math.min(max, Math.max(0, scrollY));
-    return s + vh * (.62 + .38 * s / max);
+    return s + base + (vh - base) * s / max;
   };
 
   function tick(now) {

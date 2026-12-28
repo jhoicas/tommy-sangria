@@ -41,7 +41,7 @@ fn berry(cx: i32, cy: i32, r: i32) -> Html {
 
 /// Copa grande de la portada y del cierre. El borde superior queda en y=30 de 600 y
 /// el labio derecho en x=370 de 400: el CSS usa esas proporciones para alinear el vertido.
-pub fn glass(id: &str) -> Html {
+pub fn glass(id: &str, spill: bool) -> Html {
     let clip = format!("{id}-taza");
     html! {
         svg.glass viewBox="0 0 400 600" aria-hidden="true" focusable="false" {
@@ -62,6 +62,8 @@ pub fn glass(id: &str) -> Html {
                 path d="M30 30C30 254 98 334 200 334S370 254 370 30" {}
                 path d="M200 334V586M104 588H296" {}
             }
+            // Lo que se desborda por el labio; de ahí sale el hilo de la portada.
+            @if spill { path.spill d="M268 72C300 26 370 -34 370 40" fill="none" vector-effect="non-scaling-stroke" {} }
         }
     }
 }

@@ -58,7 +58,7 @@ pub fn page(
     };
     layout(config, settings, page, html! {
         section.hero {
-            div.hero-glass { (art::glass("portada")) }
+            div.hero-glass { (art::glass("portada", true)) }
             div.hero-pour { (flow("M84 0C84 30 84 60 84 100", "M80 0C80 30 80 60 80 100")) }
             div.wrap.hero-copy {
                 h1 { (t("hero_title")) }
@@ -144,7 +144,7 @@ pub fn page(
         div.river.river-last { (flow("M96 0C96 60 72 40 72 100", "M98.300 0C98.300 60 50 40 50 100")) }
         section.final {
             div.final-pour { (flow("M72 0C72 30 72 60 72 100", "M50 0C50 30 50 60 50 100")) }
-            div.final-glass { (art::glass("cierre")) }
+            div.final-glass { (art::glass("cierre", false)) }
             div.wrap.final-copy {
                 h2 { (t("final_title")) }
                 p.lead { (t("final_text")) }
@@ -152,7 +152,7 @@ pub fn page(
             }
         }
         svg.flow-tip viewBox="0 0 40 52" aria-hidden="true" focusable="false" {
-            path d="M4 0H36C36 10 40 20 40 32A20 20 0 0 1 0 32C0 20 4 10 4 0Z" {}
+            path d="M6.200 0H33.800C33.800 13 40 21 40 32A20 20 0 0 1 0 32C0 21 6.200 13 6.200 0Z" {}
         }
     })
 }

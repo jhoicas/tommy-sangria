@@ -11,8 +11,8 @@
 - Fecha pasada, bloqueada, día cerrado o producto pausado después de armar el pedido: error claro y sin perder datos.
 
 ## Tareas
-- [ ] 1. Esquema, configuración, cabeceras de seguridad y recursos con hash (`security.rs`, `assets.rs`, `db.rs`)
-- [ ] 2. Reglas de reserva (`order.rs`): `validate`, `place`, `available_slots`, con pruebas
-- [ ] 3. Páginas (`views/`, `routes/`): inicio, catálogo, producto, reservar, pedido, privacidad, SEO básico
-- [ ] 4. Hilo de sangría y pedido en el navegador (`static/flow.js`, `static/shop.js`)
-- [ ] 5. Verificación en navegador: 5 anchos, sin JS, movimiento reducido, teclado, consola y CSP
+- [x] 1. Esquema, configuración, cabeceras de seguridad y recursos con hash (`security.rs`, `assets.rs`, `db.rs`)
+- [x] 2. Reglas de reserva (`order.rs`): `validate`, `place`, `available_slots`, con pruebas
+- [x] 3. Páginas (`views/`, `routes/`): inicio, catálogo, producto, reservar, pedido, privacidad, SEO básico
+- [x] 4. Hilo de sangría y pedido en el navegador (`static/flow.js`, `static/shop.js`)
+- [x] 5. Verificación en navegador: 5 anchos, sin JS, movimiento reducido, teclado, consola y CSP

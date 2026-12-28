@@ -39,12 +39,12 @@ INSERT INTO products(id, category_id, slug, name, summary, description, art, alc
   (7, 3, 'caja-sangria-y-quesos', 'Caja con sangría y quesos', 'Sangría, quesos y tu mensaje.', 'Una caja con sangría, quesos y una tarjeta con el mensaje que nos escribas.', 'caja-grande', 1, 1, 2);
 
 INSERT INTO product_variants(id, product_id, label, price_cop, position) VALUES
-  (1, 1, 'Botella de 750 ml', 45000, 1),
-  (2, 1, 'Garrafa de 2 litros', 98000, 2),
-  (3, 2, 'Botella de 750 ml', 48000, 1),
-  (4, 2, 'Garrafa de 2 litros', 105000, 2),
-  (5, 3, 'Botella de 750 ml', 48000, 1),
-  (6, 3, 'Garrafa de 2 litros', 105000, 2),
+  (1, 1, 'Botella de 750 ml', 45000, 1),
+  (2, 1, 'Garrafa de 2 litros', 98000, 2),
+  (3, 2, 'Botella de 750 ml', 48000, 1),
+  (4, 2, 'Garrafa de 2 litros', 105000, 2),
+  (5, 3, 'Botella de 750 ml', 48000, 1),
+  (6, 3, 'Garrafa de 2 litros', 105000, 2),
   (7, 4, 'Para 2 personas', 65000, 1),
   (8, 5, 'Para 6 personas', 150000, 1),
   (9, 6, 'Caja sencilla', 85000, 1),
