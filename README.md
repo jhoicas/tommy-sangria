@@ -4,7 +4,7 @@ Sitio de catálogo y reservas. Un solo programa en Rust (Axum, Maud, SQLite con 
 
 ## Verlo en tu computador
 
-Necesitas [Rust](https://rustup.rs) 1.89 o superior y un compilador de C.
+Necesitas [Rust](https://rustup.rs) actualizado (se probó con la versión 1.100) y un compilador de C.
 
 ```bash
 cargo run --release
