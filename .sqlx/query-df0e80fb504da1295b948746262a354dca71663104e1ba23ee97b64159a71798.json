@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO orders (code, token, idem, customer_name, phone, zone_name, address,\n                             delivery_date, slot_id, slot_label, notes, subtotal_cop, fee_cop)\n         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 13
+    },
+    "nullable": []
+  },
+  "hash": "df0e80fb504da1295b948746262a354dca71663104e1ba23ee97b64159a71798"
+}

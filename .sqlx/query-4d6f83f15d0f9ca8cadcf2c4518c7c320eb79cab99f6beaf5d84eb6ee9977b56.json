@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT question, answer FROM faqs WHERE active = 1 ORDER BY position, id",
+  "describe": {
+    "columns": [
+      {
+        "name": "question",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "question"
+          }
+        }
+      },
+      {
+        "name": "answer",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "answer"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "4d6f83f15d0f9ca8cadcf2c4518c7c320eb79cab99f6beaf5d84eb6ee9977b56"
+}

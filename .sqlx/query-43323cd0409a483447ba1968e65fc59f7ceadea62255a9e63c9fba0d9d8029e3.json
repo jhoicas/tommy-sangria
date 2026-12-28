@@ -1,0 +1,74 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT product_name, variant_label, unit_price_cop, quantity, note\n           FROM order_items WHERE order_id = ? ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "name": "product_name",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "product_name"
+          }
+        }
+      },
+      {
+        "name": "variant_label",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "variant_label"
+          }
+        }
+      },
+      {
+        "name": "unit_price_cop",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "unit_price_cop"
+          }
+        }
+      },
+      {
+        "name": "quantity",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "name": "note",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "order_items",
+            "name": "note"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "43323cd0409a483447ba1968e65fc59f7ceadea62255a9e63c9fba0d9d8029e3"
+}

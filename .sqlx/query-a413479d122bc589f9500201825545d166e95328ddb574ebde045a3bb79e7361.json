@@ -1,0 +1,57 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT s.id, s.label, s.capacity,\n                  (SELECT COUNT(*) FROM orders o\n                    WHERE o.slot_id = s.id AND o.delivery_date = ? AND o.status <> 'cancelado')\n                  AS \"taken!: i64\"\n             FROM time_slots s WHERE s.active = 1 ORDER BY s.position, s.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "time_slots",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "label",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "time_slots",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "name": "capacity",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "time_slots",
+            "name": "capacity"
+          }
+        }
+      },
+      {
+        "name": "taken!: i64",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a413479d122bc589f9500201825545d166e95328ddb574ebde045a3bb79e7361"
+}

@@ -1,0 +1,21 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT (SELECT COUNT(*) FROM orders\n                    WHERE slot_id = s.id AND delivery_date = ? AND status <> 'cancelado')\n                  < s.capacity AS \"open!: bool\"\n             FROM time_slots s WHERE s.id = ? AND s.active = 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "open!: bool",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "dc5391991f9968fb9616aa5dd503b828b3a129183d7c4e682e9157ac99e15ac7"
+}
