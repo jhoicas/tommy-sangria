@@ -2,6 +2,8 @@
 
 Una página, un servidor pequeño y un dominio. Caddy pone el HTTPS y lo renueva solo.
 
+¿El servidor ya tiene otras páginas? Salta a [Servidor que ya atiende otras páginas](#servidor-que-ya-atiende-otras-páginas).
+
 ## 1. Lo que necesitas
 
 - Un **dominio**, por ejemplo `tudominio.co`.
@@ -68,6 +70,90 @@ Luego:
 1. En [Google Search Console](https://search.google.com/search-console) agrega el dominio, verifícalo por DNS y envía `https://tudominio.co/sitemap.xml`.
 2. Crea o actualiza tu **Perfil de Empresa en Google** como negocio con zona de servicio (Cali, Jamundí, Yumbo), con el mismo nombre, teléfono y dirección web. Para búsquedas locales pesa más que cualquier etiqueta de la página.
 3. Pon el enlace en la biografía de Instagram.
+
+## Servidor que ya atiende otras páginas
+
+Si otro programa ya usa los puertos 80 y 443, instala en modo compartido. La página queda en un puerto interno (el primero libre desde 8081) y el instalador **no toca** el proxy, los certificados ni el cortafuegos.
+
+1. Crea en el DNS un registro `A` del subdominio hacia la IP del servidor.
+
+2. Mira qué programa atiende las páginas:
+
+```bash
+ss -ltnp | grep -E ':(80|443|808[0-9]) '
+```
+
+3. Descarga e instala. Para elegir el puerto, escríbelo después de `--compartido`:
+
+```bash
+git clone https://github.com/jhoicas/tommy-sangria /opt/tommy-sangria
+```
+
+```bash
+bash /opt/tommy-sangria/deploy/instalar.sh prueba.tudominio.co --compartido
+```
+
+4. Agrega el bloque según el programa del paso 2. `tommy proxy` solo lo muestra, ya con tu dominio y tu puerto.
+
+**Nginx** (crea un archivo nuevo):
+
+```bash
+tommy proxy nginx > /etc/nginx/sites-available/tommy-sangria
+```
+
+```bash
+ln -s ../sites-available/tommy-sangria /etc/nginx/sites-enabled/tommy-sangria
+```
+
+```bash
+nginx -t && systemctl reload nginx
+```
+
+```bash
+certbot --nginx --redirect -d prueba.tudominio.co
+```
+
+Si `nginx -t` da error, borra `/etc/nginx/sites-enabled/tommy-sangria`: los demás sitios siguen funcionando porque no se recargó nada.
+
+**Apache** (crea un archivo nuevo):
+
+```bash
+tommy proxy apache > /etc/apache2/sites-available/tommy-sangria.conf
+```
+
+```bash
+a2enmod proxy proxy_http && a2ensite tommy-sangria
+```
+
+```bash
+apache2ctl configtest && systemctl reload apache2
+```
+
+```bash
+certbot --apache --redirect -d prueba.tudominio.co
+```
+
+**Caddy** (agrega al final del archivo existente y guarda una copia; ejecútalo una sola vez):
+
+```bash
+cp -p /etc/caddy/Caddyfile /etc/caddy/Caddyfile.antes-de-tommy && tommy proxy caddy >> /etc/caddy/Caddyfile
+```
+
+```bash
+caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+```
+
+**Docker:** si el 80 y el 443 son de un contenedor (`docker-proxy`), el instalador se detiene sin cambiar nada: un contenedor no alcanza el `127.0.0.1` del servidor.
+
+5. Comprueba:
+
+```bash
+curl -sI https://prueba.tudominio.co | head -1; tommy estado | tail -1
+```
+
+`tommy actualizar`, `tommy publicar` y el respaldo diario funcionan igual. `tommy dominio` cambia la página, pero el bloque del dominio nuevo lo agregas tú repitiendo el paso 4. En este modo, los parches del sistema y del proxy siguen a cargo de quien administra el servidor.
+
+Los límites contra abusos usan la última IP de `X-Forwarded-For` que no sea de un proxy propio. Si el dominio pasa por Cloudflare (nube naranja), agrega sus rangos a `TRUSTED_PROXIES` en `/etc/tommy/tommy.env` y reinicia con `systemctl restart tommy`. Con Caddy, agrega además `trusted_proxies`, como se explica al final.
 
 ## Probar primero en un subdominio y cambiar después
 

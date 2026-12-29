@@ -18,13 +18,16 @@ run() { (set -a; . "$ENV"; set +a; umask 077; exec runuser -u tommy -- "$BIN" "$
 
 healthy() {
   for _ in $(seq 40); do
-    curl -fsS -m 2 -o /dev/null http://127.0.0.1:8080/salud 2>/dev/null && return 0
+    curl -fsS -m 2 -o /dev/null "http://$(setting BIND)/salud" 2>/dev/null && return 0
     sleep 0.5
   done
   return 1
 }
 
 setting() { sed -n "s/^$1=//p" "$ENV"; }
+
+# Instalada junto a otras páginas: el proxy es del servidor y aquí nunca se toca.
+shared() { [ "$(setting COMPARTIDO)" = 1 ]; }
 
 valid_domain() { [[ "$1" =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]]; }
 
@@ -90,6 +93,17 @@ case "${1:-}" in
       exit 1
     }
     cp -p "$ENV" "$ENV.anterior"
+    if shared; then
+      sed -i "s#^BASE_URL=.*#BASE_URL=https://$new#" "$ENV"
+      if systemctl restart tommy && healthy; then
+        echo "La página ya usa https://$new. Falta agregar su bloque al proxy: tommy proxy nginx | caddy | apache"
+        exit 0
+      fi
+      echo "No funcionó: vuelvo al dominio anterior." >&2
+      cp -p "$ENV.anterior" "$ENV"
+      systemctl restart tommy
+      exit 1
+    fi
     cp -p "$CADDY" "$CADDY.anterior"
     if sed -i "s#^BASE_URL=.*#BASE_URL=https://$new#" "$ENV" && write_caddy "$new" &&
       systemctl restart tommy && healthy && systemctl reload-or-restart caddy; then
@@ -104,6 +118,15 @@ case "${1:-}" in
       exit 1
     fi
     ;;
+  proxy) # solo lo muestra: quien administra el servidor decide dónde ponerlo
+    case "${2:-}" in
+      nginx | caddy | apache) ;;
+      *) echo "Uso: tommy proxy nginx | caddy | apache" >&2; exit 1 ;;
+    esac
+    domain=$(setting BASE_URL)
+    bind=$(setting BIND)
+    sed "s/@DOMINIO@/${domain#https://}/g; s/@PUERTO@/${bind##*:}/g" "/usr/local/lib/tommy/proxy/$2.conf"
+    ;;
   _caddy) write_caddy "$2" ;; # la usa instalar.sh
   estado)
     systemctl --no-pager status tommy tommy-respaldo.timer || true
@@ -115,7 +138,7 @@ case "${1:-}" in
   admin) run "$@" ;;
   respaldo) run respaldo "${2:-$DATA/respaldos}" "${3:-14}" ;;
   *)
-    echo "Uso: tommy estado | pruebas | publicar | dominio <dominio> | actualizar | respaldo | restaurar <copia> | admin crear <usuario> | admin clave <usuario>" >&2
+    echo "Uso: tommy estado | pruebas | publicar | dominio <dominio> | proxy nginx | actualizar | respaldo | restaurar <copia> | admin crear <usuario> | admin clave <usuario>" >&2
     exit 1
     ;;
 esac
