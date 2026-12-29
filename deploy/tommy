@@ -6,6 +6,8 @@ BIN=/usr/local/lib/tommy/tommy-sangria
 ENV=/etc/tommy/tommy.env
 DATA=/var/lib/tommy
 SRC=/opt/tommy-sangria
+TEMPLATE=/usr/local/lib/tommy/Caddyfile
+CADDY=/etc/caddy/Caddyfile
 
 [ "$(id -u)" = 0 ] || { echo "Ejecuta esta orden con sudo." >&2; exit 1; }
 cd /
@@ -20,6 +22,33 @@ healthy() {
     sleep 0.5
   done
   return 1
+}
+
+setting() { sed -n "s/^$1=//p" "$ENV"; }
+
+valid_domain() { [[ "$1" =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]]; }
+
+# Escribe la configuración de Caddy para un dominio, y para su «www» si ya existe en el DNS.
+write_caddy() { # dominio
+  local new
+  new=$(mktemp)
+  sed "s/@DOMINIO@/$1/" "$TEMPLATE" >"$new"
+  if getent hosts "www.$1" >/dev/null; then
+    printf '\nwww.%s {\n\tredir https://%s{uri} permanent\n}\n' "$1" "$1" >>"$new"
+  fi
+  if ! caddy validate --config "$new" --adapter caddyfile >/dev/null 2>&1; then
+    rm -f "$new"
+    echo "La configuración de Caddy no es válida." >&2
+    return 1
+  fi
+  install -m 644 "$new" "$CADDY"
+  rm -f "$new"
+}
+
+index() { # true|false
+  sed -i "s/^INDEXABLE=.*/INDEXABLE=$1/" "$ENV"
+  systemctl restart tommy
+  healthy
 }
 
 swap_database() { # archivo
@@ -48,18 +77,45 @@ case "${1:-}" in
     echo "Base restaurada desde $copy"
     ;;
   publicar)
-    sed -i 's/^INDEXABLE=.*/INDEXABLE=true/' "$ENV"
-    systemctl restart tommy
-    healthy && echo "Listo: los buscadores ya pueden mostrar la página."
+    index true && echo "Página publicada: los buscadores ya pueden mostrar https://$(setting BASE_URL | cut -d/ -f3)"
     ;;
+  pruebas)
+    index false && echo "Modo pruebas: robots.txt bloquea todo y cada respuesta lleva noindex."
+    ;;
+  dominio)
+    new=${2:-}
+    valid_domain "$new" || { echo "Uso: tommy dominio midominio.co (en minúsculas y sin https://)" >&2; exit 1; }
+    getent hosts "$new" >/dev/null || {
+      echo "$new todavía no apunta a ningún servidor. Crea su registro A, espera unos minutos y repite. No se cambió nada." >&2
+      exit 1
+    }
+    cp -p "$ENV" "$ENV.anterior"
+    cp -p "$CADDY" "$CADDY.anterior"
+    if sed -i "s#^BASE_URL=.*#BASE_URL=https://$new#" "$ENV" && write_caddy "$new" &&
+      systemctl restart tommy && healthy && systemctl reload-or-restart caddy; then
+      echo "Listo: https://$new"
+      [ "$(setting INDEXABLE)" = true ] || echo "Sigue en modo pruebas. Cuando los datos sean reales: tommy publicar"
+    else
+      echo "No funcionó: vuelvo al dominio anterior." >&2
+      cp -p "$ENV.anterior" "$ENV"
+      cp -p "$CADDY.anterior" "$CADDY"
+      systemctl restart tommy
+      systemctl reload-or-restart caddy
+      exit 1
+    fi
+    ;;
+  _caddy) write_caddy "$2" ;; # la usa instalar.sh
   estado)
     systemctl --no-pager status tommy tommy-respaldo.timer || true
-    healthy && echo "La página responde."
+    healthy || { echo "La página NO responde. Mira: journalctl -u tommy -n 50" >&2; exit 1; }
+    mode="modo pruebas (oculta a buscadores)"
+    [ "$(setting INDEXABLE)" = true ] && mode="publicada"
+    echo "La página responde: $(setting BASE_URL), $mode."
     ;;
   admin) run "$@" ;;
   respaldo) run respaldo "${2:-$DATA/respaldos}" "${3:-14}" ;;
   *)
-    echo "Uso: tommy estado | publicar | actualizar | respaldo | restaurar <copia> | admin crear <usuario> | admin clave <usuario>" >&2
+    echo "Uso: tommy estado | pruebas | publicar | dominio <dominio> | actualizar | respaldo | restaurar <copia> | admin crear <usuario> | admin clave <usuario>" >&2
     exit 1
     ;;
 esac

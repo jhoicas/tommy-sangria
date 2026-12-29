@@ -69,11 +69,31 @@ Luego:
 2. Crea o actualiza tu **Perfil de Empresa en Google** como negocio con zona de servicio (Cali, Jamundí, Yumbo), con el mismo nombre, teléfono y dirección web. Para búsquedas locales pesa más que cualquier etiqueta de la página.
 3. Pon el enlace en la biografía de Instagram.
 
+## Probar primero en un subdominio y cambiar después
+
+Instala con el subdominio de pruebas (paso 2). La página empieza siempre en **modo pruebas**: `robots.txt` bloquea todo y cada respuesta lleva `X-Robots-Tag: noindex, nofollow`.
+
+Cuando compres el dominio definitivo, apunta su registro `A` al mismo servidor y ejecuta:
+
+```bash
+tommy dominio tudominio.co
+```
+
+Eso cambia de una vez el certificado, las direcciones canónicas, Open Graph, el sitemap y `/llms.txt`. Los pedidos, fotos, textos y usuarios se conservan; solo hay que volver a entrar al panel. El subdominio de pruebas deja de responder.
+
+Cancela los pedidos de prueba en el panel, revisa la lista del paso 3 y publica:
+
+```bash
+tommy publicar
+```
+
+Para volver a ocultarla: `tommy pruebas`.
+
 ## 5. Mantenimiento
 
 | Qué | Cómo |
 |---|---|
-| Ver si todo está bien | `tommy estado` |
+| Ver estado, dominio y modo | `tommy estado` |
 | Actualizar programa, dependencias y Caddy (una vez al mes) | `tommy actualizar` |
 | Hacer una copia ahora | `tommy respaldo` |
 | Volver a una copia | `tommy restaurar /var/lib/tommy/respaldos/tommy-....db` |

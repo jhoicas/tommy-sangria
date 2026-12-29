@@ -21,6 +21,24 @@ fi
   exit 1
 }
 
+# Si el servidor ya atiende otra página, se detiene antes de tocar nada.
+owner() { ss -ltnpH "sport = :$1" | grep -o 'users:(("[^"]*' | cut -d'"' -f2 | sort -u; }
+for check in 80:caddy 443:caddy 8080:tommy-sangria; do
+  port=${check%%:*}
+  used=$(owner "$port")
+  if [ -n "$used" ] && [ "$used" != "${check#*:}" ]; then
+    echo "El puerto $port ya lo usa «$used». Este instalador espera un servidor libre. No se cambió nada." >&2
+    exit 1
+  fi
+done
+if [ -f /etc/caddy/Caddyfile ] && ! grep -q 'deploy/instalar.sh' /etc/caddy/Caddyfile; then
+  # Solo se reemplaza el archivo de fábrica del paquete.
+  if ! dpkg-query -W -f='${Conffiles}' caddy 2>/dev/null | grep -q "/etc/caddy/Caddyfile $(md5sum </etc/caddy/Caddyfile | cut -d' ' -f1)"; then
+    echo "Caddy ya atiende otra página en este servidor (/etc/caddy/Caddyfile). No se cambió nada." >&2
+    exit 1
+  fi
+fi
+
 say "Programas del sistema"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
@@ -70,24 +88,21 @@ chmod 640 "$ENV"
 install -m 755 "$SRC/deploy/tommy" /usr/local/bin/tommy
 install -m 644 "$SRC"/deploy/tommy.service "$SRC"/deploy/tommy-respaldo.{service,timer} /etc/systemd/system/
 
-hosts=$domain
-site=$(sed "s/@DOMINIO@/$domain/" "$SRC/deploy/Caddyfile")
-if getent hosts "www.$domain" >/dev/null; then
-  site+=$'\n\n'"www.$domain {"$'\n\t'"redir https://$domain{uri} permanent"$'\n}'
-  hosts+=" y www.$domain"
-fi
-if [ -f /etc/caddy/Caddyfile ] && ! grep -q 'deploy/instalar.sh' /etc/caddy/Caddyfile; then
-  mv /etc/caddy/Caddyfile /etc/caddy/Caddyfile.original
-fi
-printf '%s\n' "$site" >/etc/caddy/Caddyfile
-caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || { echo "La configuración de Caddy no es válida." >&2; exit 1; }
+install -m 644 "$SRC/deploy/Caddyfile" "$LIB/Caddyfile"
+tommy _caddy "$domain"
 
 say "Cortafuegos y actualizaciones automáticas de seguridad"
 ssh_port=$(sshd -T 2>/dev/null | awk '/^port / {print $2; exit}' || true)
 ufw allow "${ssh_port:-22}/tcp" >/dev/null
 ufw allow 80/tcp >/dev/null
 ufw allow 443 >/dev/null
-ufw --force enable >/dev/null
+# Si el cortafuegos estaba apagado y hay otros servicios abiertos, activarlo los dejaría sin conexión.
+others=$(ss -ltnH | awk '{print $4}' | grep -vE '^(127\.|\[::1\])' | sed 's/.*://' | sort -un | grep -vxE "${ssh_port:-22}|80|443" | paste -sd' ' || true)
+if ufw status | grep -q '^Status: active' || [ -z "$others" ]; then
+  ufw --force enable >/dev/null
+else
+  echo "Aviso: no activé el cortafuegos porque hay otros servicios abiertos (puertos $others)."
+fi
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' >/etc/apt/apt.conf.d/20auto-upgrades
 
 say "Arrancar"
@@ -123,6 +138,6 @@ if ! tommy estado >/dev/null 2>&1; then
 fi
 systemctl reload-or-restart caddy
 
-say "Listo: https://$domain ($hosts)"
-grep -q '^INDEXABLE=true' "$ENV" || echo "Los buscadores todavía no la muestran. Cuando los datos sean reales: sudo tommy publicar"
-echo "Si aún no tienes usuario del panel: sudo tommy admin crear <usuario>"
+say "Listo: https://$domain"
+grep -q '^INDEXABLE=true' "$ENV" || echo "Modo pruebas: oculta a los buscadores. Cuando los datos sean reales: tommy publicar"
+echo "Si aún no tienes usuario del panel: tommy admin crear <usuario>"
