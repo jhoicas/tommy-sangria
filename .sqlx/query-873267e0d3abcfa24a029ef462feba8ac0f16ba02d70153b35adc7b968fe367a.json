@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM blocked_dates WHERE date = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "873267e0d3abcfa24a029ef462feba8ac0f16ba02d70153b35adc7b968fe367a"
+}

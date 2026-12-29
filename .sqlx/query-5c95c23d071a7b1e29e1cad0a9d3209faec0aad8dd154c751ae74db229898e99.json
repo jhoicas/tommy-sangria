@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO faqs (question, answer, keywords, position, on_home, active) VALUES (?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "5c95c23d071a7b1e29e1cad0a9d3209faec0aad8dd154c751ae74db229898e99"
+}

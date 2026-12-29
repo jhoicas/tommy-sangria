@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT large FROM images WHERE id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "large",
+        "ordinal": 0,
+        "type_info": "Blob",
+        "origin": {
+          "Table": {
+            "table": "images",
+            "name": "large"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f415b02da0b63c13210a686f60d7cb11c7dbde772964ba54788e478432edd8b6"
+}

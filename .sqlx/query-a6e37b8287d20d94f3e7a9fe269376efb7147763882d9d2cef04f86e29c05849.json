@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE content_blocks SET value = ? WHERE key = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "a6e37b8287d20d94f3e7a9fe269376efb7147763882d9d2cef04f86e29c05849"
+}

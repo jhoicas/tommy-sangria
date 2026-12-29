@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO zones (name, fee_cop, active, position) VALUES (?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "7c0fbe74b5d71dc03dd3ce9968d24bfca3ee2f9bfd650387d3fc0417f5cbb873"
+}

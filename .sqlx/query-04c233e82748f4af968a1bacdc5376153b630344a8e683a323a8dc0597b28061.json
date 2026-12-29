@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT s.admin_id, s.csrf, s.last_seen, a.username\n           FROM sessions s JOIN admins a ON a.id = s.admin_id\n          WHERE s.token_hash = ? AND s.last_seen >= ? AND s.created_at >= ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "admin_id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "sessions",
+            "name": "admin_id"
+          }
+        }
+      },
+      {
+        "name": "csrf",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sessions",
+            "name": "csrf"
+          }
+        }
+      },
+      {
+        "name": "last_seen",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "sessions",
+            "name": "last_seen"
+          }
+        }
+      },
+      {
+        "name": "username",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "admins",
+            "name": "username"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "04c233e82748f4af968a1bacdc5376153b630344a8e683a323a8dc0597b28061"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM images WHERE id = (SELECT image_id FROM products WHERE id = ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "064d0f7a0c9b373f076d5c7d95b739882adc6e51db07bd79009fedd233064433"
+}

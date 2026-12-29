@@ -1,0 +1,86 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT question, answer, keywords, position, on_home AS \"on_home: bool\", active AS \"active: bool\" FROM faqs WHERE id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "question",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "question"
+          }
+        }
+      },
+      {
+        "name": "answer",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "answer"
+          }
+        }
+      },
+      {
+        "name": "keywords",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "keywords"
+          }
+        }
+      },
+      {
+        "name": "position",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "name": "on_home: bool",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "on_home"
+          }
+        }
+      },
+      {
+        "name": "active: bool",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "active"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "33a94d4b3621a5b37b44dc884a7df29bd32a0d8a5833e6d77e569202cbd38fb5"
+}

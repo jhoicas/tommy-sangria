@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM sessions WHERE admin_id IN (SELECT id FROM admins WHERE username = ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "c755cc5d3c406d245e55efed3cb6d41bcde33c9a328584e2c5b61e178529e6ba"
+}

@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT title, body, link_label, link_path FROM banners\n          WHERE active = 1 AND (starts_on = '' OR starts_on <= ?) AND (ends_on = '' OR ends_on >= ?)\n          ORDER BY id DESC",
+  "describe": {
+    "columns": [
+      {
+        "name": "title",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "body",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "body"
+          }
+        }
+      },
+      {
+        "name": "link_label",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "link_label"
+          }
+        }
+      },
+      {
+        "name": "link_path",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "link_path"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ec083b293ec44b98c2b5512fce14ec40feda5dc04109d66fba40d1aac285bcb7"
+}

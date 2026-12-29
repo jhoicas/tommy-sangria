@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE product_variants SET label = ?, price_cop = ?, active = ?, position = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "88f52411e7a418c746cf5caccb290d0518433842544c021f98b273b02598269c"
+}

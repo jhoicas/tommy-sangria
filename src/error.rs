@@ -31,7 +31,7 @@ impl IntoResponse for AppError {
             Self::Forbidden => (
                 StatusCode::FORBIDDEN,
                 "El formulario venció",
-                "Vuelve a la página de reserva y envíalo de nuevo. Tu selección sigue guardada en este dispositivo.",
+                "Vuelve atrás, recarga la página y envíalo de nuevo.",
             ),
             Self::TooMany => (
                 StatusCode::TOO_MANY_REQUESTS,

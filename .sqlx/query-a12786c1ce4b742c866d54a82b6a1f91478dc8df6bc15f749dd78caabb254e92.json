@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE settings SET value = ? WHERE key = ? AND value <> ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "a12786c1ce4b742c866d54a82b6a1f91478dc8df6bc15f749dd78caabb254e92"
+}

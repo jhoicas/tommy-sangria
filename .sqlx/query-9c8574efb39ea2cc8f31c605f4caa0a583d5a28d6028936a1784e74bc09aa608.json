@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO sessions (token_hash, admin_id, csrf, created_at, last_seen) VALUES (?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "9c8574efb39ea2cc8f31c605f4caa0a583d5a28d6028936a1784e74bc09aa608"
+}

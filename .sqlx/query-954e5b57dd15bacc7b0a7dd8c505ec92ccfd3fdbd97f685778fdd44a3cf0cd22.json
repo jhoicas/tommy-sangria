@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE time_slots SET label = ?, capacity = ?, active = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "954e5b57dd15bacc7b0a7dd8c505ec92ccfd3fdbd97f685778fdd44a3cf0cd22"
+}

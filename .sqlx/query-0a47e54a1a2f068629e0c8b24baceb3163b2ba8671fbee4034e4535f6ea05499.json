@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE banners SET title = ?, body = ?, link_label = ?, link_path = ?, starts_on = ?, ends_on = ?, active = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 8
+    },
+    "nullable": []
+  },
+  "hash": "0a47e54a1a2f068629e0c8b24baceb3163b2ba8671fbee4034e4535f6ea05499"
+}

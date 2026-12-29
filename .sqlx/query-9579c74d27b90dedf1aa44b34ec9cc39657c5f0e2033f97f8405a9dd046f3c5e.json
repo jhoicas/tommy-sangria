@@ -1,0 +1,122 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, code, status, customer_name, zone_name, delivery_date, slot_label, subtotal_cop, fee_cop\n           FROM orders\n          WHERE ? OR status NOT IN ('entregado', 'cancelado')\n          ORDER BY CASE WHEN ? THEN -id ELSE 0 END, delivery_date, slot_id, id\n          LIMIT 300",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "code",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "name": "status",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "name": "customer_name",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "customer_name"
+          }
+        }
+      },
+      {
+        "name": "zone_name",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "zone_name"
+          }
+        }
+      },
+      {
+        "name": "delivery_date",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "delivery_date"
+          }
+        }
+      },
+      {
+        "name": "slot_label",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "slot_label"
+          }
+        }
+      },
+      {
+        "name": "subtotal_cop",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "subtotal_cop"
+          }
+        }
+      },
+      {
+        "name": "fee_cop",
+        "ordinal": 8,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "fee_cop"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "9579c74d27b90dedf1aa44b34ec9cc39657c5f0e2033f97f8405a9dd046f3c5e"
+}

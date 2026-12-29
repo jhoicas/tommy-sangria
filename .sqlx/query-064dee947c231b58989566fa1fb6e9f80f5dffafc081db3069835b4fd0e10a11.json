@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO products (category_id, slug, name, summary, description, art, alcoholic, personalizable, active, position)\n                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 10
+    },
+    "nullable": []
+  },
+  "hash": "064dee947c231b58989566fa1fb6e9f80f5dffafc081db3069835b4fd0e10a11"
+}

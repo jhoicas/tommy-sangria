@@ -50,6 +50,10 @@ type KeyedLimiter = DefaultKeyedRateLimiter<IpAddr>;
 pub struct Limiters {
     pub orders: KeyedLimiter,
     pub availability: KeyedLimiter,
+    pub chat: KeyedLimiter,
+    pub login: KeyedLimiter,
+    /// Por nombre de usuario, exista o no: frena ataques repartidos entre muchas IP.
+    pub account: DefaultKeyedRateLimiter<String>,
 }
 
 impl Default for Limiters {
@@ -60,16 +64,24 @@ impl Default for Limiters {
         Self {
             orders: RateLimiter::keyed(per_minute(8)),
             availability: RateLimiter::keyed(per_minute(60)),
+            chat: RateLimiter::keyed(per_minute(20)),
+            login: RateLimiter::keyed(per_minute(6)),
+            account: RateLimiter::keyed(
+                per_minute(1).allow_burst(std::num::NonZeroU32::new(10).unwrap_or(std::num::NonZeroU32::MIN)),
+            ),
         }
     }
 }
 
-pub fn check_limit(limiter: &KeyedLimiter, ip: IpAddr) -> Result<(), AppError> {
+pub fn check_limit<K: std::hash::Hash + Eq + Clone>(
+    limiter: &DefaultKeyedRateLimiter<K>,
+    key: K,
+) -> Result<(), AppError> {
     // La tabla de IPs no crece sin fin: se purga lo que ya no está limitado.
     if limiter.len() > 10_000 {
         limiter.retain_recent();
     }
-    limiter.check_key(&ip).map_err(|_| AppError::TooMany)
+    limiter.check_key(&key).map_err(|_| AppError::TooMany)
 }
 
 /// IP del cliente. En IPv6 se agrupa por /64, que es lo que recibe un solo hogar.
@@ -120,6 +132,21 @@ fn from_same_origin(headers: &HeaderMap, base_url: &str) -> bool {
     text("sec-fetch-site").is_none_or(|s| s == "same-origin") && text("origin") == Some(base_url)
 }
 
+pub fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
+    headers
+        .get_all(header::COOKIE)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .flat_map(|v| v.split(';'))
+        .filter_map(|pair| pair.trim().split_once('='))
+        .find(|(k, _)| *k == name)
+        .map(|(_, v)| v.to_owned())
+}
+
+pub fn same_token(a: &str, b: &str) -> bool {
+    a.as_bytes().ct_eq(b.as_bytes()).into()
+}
+
 pub fn random_token() -> Result<String, AppError> {
     let mut bytes = [0u8; 16];
     getrandom::fill(&mut bytes).map_err(|e| AppError::Internal(e.to_string()))?;
@@ -142,15 +169,7 @@ impl Csrf {
     }
 
     fn read(app: &AppState, headers: &HeaderMap) -> Option<String> {
-        let name = Self::cookie_name(app);
-        headers
-            .get_all(header::COOKIE)
-            .iter()
-            .filter_map(|v| v.to_str().ok())
-            .flat_map(|v| v.split(';'))
-            .filter_map(|pair| pair.trim().split_once('='))
-            .find(|(k, v)| *k == name && is_token(v))
-            .map(|(_, v)| v.to_owned())
+        cookie(headers, Self::cookie_name(app)).filter(|v| is_token(v))
     }
 
     pub fn issue(app: &AppState, headers: &HeaderMap) -> Result<Self, AppError> {
@@ -170,7 +189,7 @@ impl Csrf {
 
     pub fn verify(app: &AppState, headers: &HeaderMap, sent: &str) -> Result<(), AppError> {
         let cookie = Self::read(app, headers).ok_or(AppError::Forbidden)?;
-        if bool::from(cookie.as_bytes().ct_eq(sent.as_bytes())) {
+        if same_token(&cookie, sent) {
             Ok(())
         } else {
             Err(AppError::Forbidden)

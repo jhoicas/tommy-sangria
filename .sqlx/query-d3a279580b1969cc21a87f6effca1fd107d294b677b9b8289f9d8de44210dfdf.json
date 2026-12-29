@@ -1,38 +1,38 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT question, answer FROM faqs WHERE active = 1 ORDER BY position, id",
+  "query": "SELECT date, reason FROM blocked_dates WHERE date >= ? ORDER BY date",
   "describe": {
     "columns": [
       {
-        "name": "question",
+        "name": "date",
         "ordinal": 0,
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "faqs",
-            "name": "question"
+            "table": "blocked_dates",
+            "name": "date"
           }
         }
       },
       {
-        "name": "answer",
+        "name": "reason",
         "ordinal": 1,
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "faqs",
-            "name": "answer"
+            "table": "blocked_dates",
+            "name": "reason"
           }
         }
       }
     ],
     "parameters": {
-      "Right": 0
+      "Right": 1
     },
     "nullable": [
       false,
       false
     ]
   },
-  "hash": "4d6f83f15d0f9ca8cadcf2c4518c7c320eb79cab99f6beaf5d84eb6ee9977b56"
+  "hash": "d3a279580b1969cc21a87f6effca1fd107d294b677b9b8289f9d8de44210dfdf"
 }

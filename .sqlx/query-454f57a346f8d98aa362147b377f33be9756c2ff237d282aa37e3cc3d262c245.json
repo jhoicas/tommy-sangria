@@ -1,22 +1,11 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT p.id, p.category_id, p.slug, p.name, p.summary, p.description, p.art,\n                  p.alcoholic AS \"alcoholic: bool\", p.personalizable AS \"personalizable: bool\",\n                  v.id AS variant_id, v.label, v.price_cop\n             FROM products p\n             JOIN product_variants v ON v.product_id = p.id AND v.active = 1\n             JOIN categories c ON c.id = p.category_id\n            WHERE p.active = 1\n            ORDER BY c.position, p.position, p.id, v.position, v.id",
+  "query": "SELECT category_id, name, summary, description, art, position, image_id, alcoholic AS \"alcoholic: bool\",\n                  personalizable AS \"personalizable: bool\", active AS \"active: bool\" FROM products WHERE id = ?",
   "describe": {
     "columns": [
       {
-        "name": "id",
-        "ordinal": 0,
-        "type_info": "Integer",
-        "origin": {
-          "Table": {
-            "table": "products",
-            "name": "id"
-          }
-        }
-      },
-      {
         "name": "category_id",
-        "ordinal": 1,
+        "ordinal": 0,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -26,19 +15,8 @@
         }
       },
       {
-        "name": "slug",
-        "ordinal": 2,
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "products",
-            "name": "slug"
-          }
-        }
-      },
-      {
         "name": "name",
-        "ordinal": 3,
+        "ordinal": 1,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -49,7 +27,7 @@
       },
       {
         "name": "summary",
-        "ordinal": 4,
+        "ordinal": 2,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -60,7 +38,7 @@
       },
       {
         "name": "description",
-        "ordinal": 5,
+        "ordinal": 3,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -71,12 +49,34 @@
       },
       {
         "name": "art",
-        "ordinal": 6,
+        "ordinal": 4,
         "type_info": "Text",
         "origin": {
           "Table": {
             "table": "products",
             "name": "art"
+          }
+        }
+      },
+      {
+        "name": "position",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "name": "image_id",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "image_id"
           }
         }
       },
@@ -103,41 +103,19 @@
         }
       },
       {
-        "name": "variant_id",
+        "name": "active: bool",
         "ordinal": 9,
         "type_info": "Integer",
         "origin": {
           "Table": {
-            "table": "product_variants",
-            "name": "id"
-          }
-        }
-      },
-      {
-        "name": "label",
-        "ordinal": 10,
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "product_variants",
-            "name": "label"
-          }
-        }
-      },
-      {
-        "name": "price_cop",
-        "ordinal": 11,
-        "type_info": "Integer",
-        "origin": {
-          "Table": {
-            "table": "product_variants",
-            "name": "price_cop"
+            "table": "products",
+            "name": "active"
           }
         }
       }
     ],
     "parameters": {
-      "Right": 0
+      "Right": 1
     },
     "nullable": [
       false,
@@ -146,13 +124,11 @@
       false,
       false,
       false,
-      false,
-      false,
-      false,
+      true,
       false,
       false,
       false
     ]
   },
-  "hash": "90d6521a71b65e700fc800e2e0c5ab72538b94c0dc12a20ac0e801c74046109a"
+  "hash": "454f57a346f8d98aa362147b377f33be9756c2ff237d282aa37e3cc3d262c245"
 }

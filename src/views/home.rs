@@ -1,11 +1,11 @@
 use maud::{Html, html};
 use serde_json::json;
 
-use super::{Page, buy, flow, layout};
+use super::{Page, buy, flow, layout, picture};
 use crate::{
     art,
     config::Config,
-    db::{Catalog, Faq, Texts},
+    db::{Banner, Catalog, Faq, Texts},
 };
 
 const RIGHT: &str = "M96 0C96 25 94.500 25 94.500 50C94.500 75 96 75 96 100";
@@ -19,6 +19,7 @@ pub fn page(
     content: &Texts,
     catalog: &Catalog,
     faqs: &[Faq],
+    banners: &[Banner],
 ) -> Html {
     let t = |k: &str| content.get(k).to_owned();
     let areas = ["Cali", "Jamundí", "Yumbo"].map(|c| {
@@ -43,7 +44,7 @@ pub fn page(
     let faq = json!({
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        "mainEntity": faqs.iter().map(|f| json!({
+        "mainEntity": faqs.iter().filter(|f| f.on_home).map(|f| json!({
             "@type": "Question", "name": f.question,
             "acceptedAnswer": {"@type": "Answer", "text": f.answer}
         })).collect::<Vec<_>>()
@@ -75,11 +76,17 @@ pub fn page(
         section.block id="sangrias" {
             (flow(RIGHT, RIGHT_M))
             div.wrap {
+                @for b in banners {
+                    aside.promo aria-label=(b.title) {
+                        div { h2 { (b.title) } p { (b.body) } }
+                        a.btn href=(b.link_path) { (b.link_label) }
+                    }
+                }
                 div.block-head { h2 { (t("sangria_title")) } p.lead { (t("sangria_text")) } }
                 div.bottles {
                     @for p in catalog.in_category("sangria") {
                         article.bottle {
-                            a.bottle-art href={ "/producto/" (p.slug) } tabindex="-1" aria-hidden="true" { (art::product(&p.art)) }
+                            a.bottle-art href={ "/producto/" (p.slug) } tabindex="-1" aria-hidden="true" { (picture(p, "", "(min-width: 900px) 30vw, 28vw", false)) }
                             div.bottle-info {
                                 h3 { a href={ "/producto/" (p.slug) } { (p.name) } }
                                 p { (p.summary) }
@@ -103,7 +110,7 @@ pub fn page(
                                 p { (c.intro) }
                                 @for p in catalog.in_category(slug) {
                                     article.extra-item {
-                                        div.extra-art { (art::product(&p.art)) }
+                                        div.extra-art { (picture(p, "", "280px", false)) }
                                         div {
                                             h4 { a href={ "/producto/" (p.slug) } { (p.name) } }
                                             p { (p.summary) }
@@ -135,7 +142,7 @@ pub fn page(
             div.wrap.faq-grid {
                 h2 { "Preguntas frecuentes" }
                 div {
-                    @for f in faqs {
+                    @for f in faqs.iter().filter(|f| f.on_home) {
                         details { summary { (f.question) } p { (f.answer) } }
                     }
                 }

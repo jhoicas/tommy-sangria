@@ -1,9 +1,8 @@
 use maud::{Html, html};
 use serde_json::json;
 
-use super::{Page, buy, layout};
+use super::{Page, buy, layout, picture};
 use crate::{
-    art,
     config::Config,
     db::{Catalog, Product, Texts},
     format::cop,
@@ -25,7 +24,7 @@ pub fn list(config: &Config, settings: &Texts, catalog: &Catalog) -> Html {
                     div.shelf-items {
                         @for p in catalog.in_category(&c.slug) {
                             article.item {
-                                div.item-art { (art::product(&p.art)) }
+                                div.item-art { (picture(p, "", "(min-width: 900px) 16vw, 32vw", false)) }
                                 div {
                                     h3 { a href={ "/producto/" (p.slug) } { (p.name) } }
                                     p { (p.summary) }
@@ -45,7 +44,7 @@ pub fn detail(config: &Config, settings: &Texts, p: &Product) -> Html {
     let path = format!("/producto/{}", p.slug);
     let description = format!("{} Desde {}. Reserva con entrega en Cali, Jamundí y Yumbo.", p.summary, cop(p.from_price()));
     let url = format!("{}{path}", config.base_url);
-    let data = json!({
+    let mut data = json!({
         "@context": "https://schema.org",
         "@type": "Product",
         "name": p.name,
@@ -58,12 +57,15 @@ pub fn detail(config: &Config, settings: &Texts, p: &Product) -> Html {
             "seller": {"@id": format!("{}/#negocio", config.base_url)}
         })).collect::<Vec<_>>()
     });
+    if let Some(f) = &p.photo {
+        data["image"] = json!(format!("{}{}", config.base_url, f.url("l")));
+    }
     let page = Page {
         title: &title, description: &description, path: &path, json_ld: vec![data], ..Page::default()
     };
     layout(config, settings, page, html! {
         div.wrap.plain.detail {
-            div.detail-art { (art::product(&p.art)) }
+            div class=(if p.photo.is_some() { "detail-photo" } else { "detail-art" }) { (picture(p, &p.name, "(min-width: 900px) 44vw, 92vw", true)) }
             div {
                 p.crumb { a href="/catalogo" { "Volver al catálogo" } }
                 h1 { (p.name) }

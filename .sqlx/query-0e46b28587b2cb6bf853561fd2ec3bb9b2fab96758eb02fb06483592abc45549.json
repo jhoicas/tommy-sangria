@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO product_variants (product_id, label, price_cop, active, position) VALUES (?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "0e46b28587b2cb6bf853561fd2ec3bb9b2fab96758eb02fb06483592abc45549"
+}

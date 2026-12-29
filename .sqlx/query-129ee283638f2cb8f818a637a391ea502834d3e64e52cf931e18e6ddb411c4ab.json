@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT question, answer, keywords, on_home AS \"on_home: bool\"\n             FROM faqs WHERE active = 1 ORDER BY position, id",
+  "describe": {
+    "columns": [
+      {
+        "name": "question",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "question"
+          }
+        }
+      },
+      {
+        "name": "answer",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "answer"
+          }
+        }
+      },
+      {
+        "name": "keywords",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "keywords"
+          }
+        }
+      },
+      {
+        "name": "on_home: bool",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "faqs",
+            "name": "on_home"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "129ee283638f2cb8f818a637a391ea502834d3e64e52cf931e18e6ddb411c4ab"
+}

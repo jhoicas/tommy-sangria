@@ -7,6 +7,7 @@ use serde_json::Value;
 
 use crate::{
     art, assets,
+    chat::Reply,
     config::Config,
     db::{Product, Texts},
     format::{cop, whatsapp_link},
@@ -59,7 +60,7 @@ pub fn layout(config: &Config, settings: &Texts, page: Page, body: Html) -> Html
                 @if !settings.get("demo_notice").is_empty() {
                     p.notice { (settings.get("demo_notice")) }
                 }
-                (header())
+                (header(settings.on("chat_enabled")))
                 main id="contenido" tabindex="-1" { (body) }
                 footer.foot {
                     div.wrap.foot-grid {
@@ -77,13 +78,16 @@ pub fn layout(config: &Config, settings: &Texts, page: Page, body: Html) -> Html
                         p.legal { "El exceso de alcohol es perjudicial para la salud. Prohíbase el expendio de bebidas embriagantes a menores de edad." }
                     }
                 }
+                @if settings.on("chat_enabled") {
+                    script src=(assets::url("chat.js")) defer {}
+                }
                 div.toast role="status" aria-live="polite" {}
             }
         }
     }
 }
 
-fn head_common(title: &str) -> Html {
+pub fn head_common(title: &str) -> Html {
     html! {
         meta charset="utf-8";
         meta name="viewport" content="width=device-width, initial-scale=1";
@@ -96,7 +100,7 @@ fn head_common(title: &str) -> Html {
     }
 }
 
-fn header() -> Html {
+fn header(chat: bool) -> Html {
     html! {
         header.top {
             div.wrap.top-row {
@@ -105,6 +109,7 @@ fn header() -> Html {
                     a href="/catalogo#sangria" { "Sangrías" }
                     a href="/catalogo#tablas" { "Tablas" }
                     a href="/catalogo#regalos" { "Regalos" }
+                    @if chat { a.chat-open href="/ayuda" { "¿Dudas?" } }
                 }
                 a.cart href="/reservar" {
                     svg.cart-glass viewBox="0 0 24 30" aria-hidden="true" focusable="false" {
@@ -133,6 +138,16 @@ pub fn flow(wide: &str, narrow: &str) -> Html {
     html! { (one("flow-wide", wide)) (one("flow-narrow", narrow)) }
 }
 
+/// Foto del producto o, si aún no hay, su dibujo. El nombre va al lado, por eso `alt` puede ir vacío.
+pub fn picture(p: &Product, alt: &str, sizes: &str, eager: bool) -> Html {
+    html! {
+        @if let Some(f) = &p.photo {
+            img.photo src=(f.url("s")) srcset={ (f.url("s")) " " (f.small_width()) "w, " (f.url("l")) " " (f.width) "w" }
+                sizes=(sizes) width=(f.width) height=(f.height) alt=(alt) loading=(if eager { "eager" } else { "lazy" }) decoding="async";
+        } @else { (art::product(&p.art)) }
+    }
+}
+
 /// Presentaciones con precio y acción. Sin JS, «Agregar» abre la reserva con el producto puesto.
 pub fn buy(p: &Product) -> Html {
     html! {
@@ -156,7 +171,7 @@ pub fn error_page(title: &str, text: &str) -> Html {
         html lang="es-CO" {
             head { (head_common(title)) meta name="robots" content="noindex"; }
             body {
-                (header())
+                (header(false))
                 main.wrap.plain id="contenido" {
                     h1 { (title) }
                     p.lead { (text) }
@@ -165,6 +180,32 @@ pub fn error_page(title: &str, text: &str) -> Html {
             }
         }
     }
+}
+
+pub fn help(config: &Config, settings: &Texts, greeting: &str, asked: &str, reply: Option<&Reply>) -> Html {
+    let page = Page {
+        title: "Ayuda | Tommy Sangría",
+        description: "Resuelve dudas sobre entregas, pagos y reservas de Tommy Sangría.",
+        path: "/ayuda",
+        noindex: true,
+        ..Page::default()
+    };
+    layout(config, settings, page, html! {
+        div.wrap.plain.prose {
+            h1 { "¿En qué te ayudamos?" }
+            p.lead { (greeting) }
+            form.help-form method="get" action="/ayuda" {
+                div.field { label for="q" { "Tu pregunta" } input id="q" name="q" type="text" maxlength="300" required value=(asked); }
+                button.btn type="submit" { "Preguntar" }
+            }
+            @if let Some(r) = reply {
+                div.help-answer role="status" {
+                    @if let Some(a) = &r.answer { p { (a) } p { a href=(r.whatsapp) rel="noopener noreferrer" { "Seguir por WhatsApp" } } }
+                    @else { p { "No tengo esa respuesta. Escríbenos y te atendemos." } p.actions { a.btn href=(r.whatsapp) rel="noopener noreferrer" { "Preguntar por WhatsApp" } } }
+                }
+            }
+        }
+    })
 }
 
 pub fn privacy(config: &Config, settings: &Texts) -> Html {
@@ -185,7 +226,7 @@ pub fn privacy(config: &Config, settings: &Texts) -> Html {
             h2 { "Tus derechos" }
             p { "Según la Ley 1581 de 2012 puedes conocer, corregir o pedir que borremos tus datos. Escríbenos por WhatsApp al número que aparece al final de esta página." }
             h2 { "Qué guarda este sitio en tu dispositivo" }
-            p { "Los productos que agregas a tu pedido y una cookie de seguridad para el formulario. No usamos cookies de publicidad ni rastreadores." }
+            p { "Los productos que agregas a tu pedido y una cookie de seguridad para el formulario. Las preguntas del chat no se guardan. No usamos cookies de publicidad ni rastreadores." }
         }
     })
 }

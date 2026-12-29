@@ -44,7 +44,7 @@ async function layout(browser, [width, height]) {
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       while (walk.nextNode()) {
         const n = walk.currentNode, el = n.parentElement;
-        if (!n.data.trim() || el.closest(".skip, .toast, script, .top, .step-drop") || !el.checkVisibility()) continue;
+        if (!n.data.trim() || el.closest(".skip, .toast, script, .step-drop") || (el.closest(".top") && getComputedStyle(el).position !== "fixed") || !el.checkVisibility()) continue;
         const r = document.createRange(); r.selectNodeContents(n);
         for (const b of r.getClientRects()) {
           if (b.left < -1 || b.right > vw + 1) out.push("fuera de pantalla: " + n.data.trim().slice(0, 30));

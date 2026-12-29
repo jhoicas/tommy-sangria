@@ -65,6 +65,23 @@ pub struct Variant {
 }
 
 #[derive(Clone, Debug)]
+pub struct Photo {
+    pub id: String,
+    pub width: i64,
+    pub height: i64,
+}
+
+impl Photo {
+    pub fn url(&self, size: &str) -> String {
+        format!("/foto/{}/{size}", self.id)
+    }
+    /// Ancho de la versión pequeña, que cabe en 560 x 560.
+    pub fn small_width(&self) -> i64 {
+        self.width * 560 / self.width.max(self.height).max(560)
+    }
+}
+
+#[derive(Clone, Debug)]
 pub struct Product {
     pub category_id: i64,
     pub slug: String,
@@ -72,6 +89,7 @@ pub struct Product {
     pub summary: String,
     pub description: String,
     pub art: String,
+    pub photo: Option<Photo>,
     pub alcoholic: bool,
     pub personalizable: bool,
     pub variants: Vec<Variant>,
@@ -110,10 +128,12 @@ pub async fn catalog(db: &SqlitePool) -> sqlx::Result<Catalog> {
     let rows = sqlx::query!(
         r#"SELECT p.id, p.category_id, p.slug, p.name, p.summary, p.description, p.art,
                   p.alcoholic AS "alcoholic: bool", p.personalizable AS "personalizable: bool",
+                  i.id AS "photo_id?", i.width AS "photo_w?", i.height AS "photo_h?",
                   v.id AS variant_id, v.label, v.price_cop
              FROM products p
              JOIN product_variants v ON v.product_id = p.id AND v.active = 1
              JOIN categories c ON c.id = p.category_id
+             LEFT JOIN images i ON i.id = p.image_id
             WHERE p.active = 1
             ORDER BY c.position, p.position, p.id, v.position, v.id"#
     )
@@ -132,6 +152,10 @@ pub async fn catalog(db: &SqlitePool) -> sqlx::Result<Catalog> {
                 summary: r.summary,
                 description: r.description,
                 art: r.art,
+                photo: match (r.photo_id, r.photo_w, r.photo_h) {
+                    (Some(id), Some(width), Some(height)) => Some(Photo { id, width, height }),
+                    _ => None,
+                },
                 alcoholic: r.alcoholic,
                 personalizable: r.personalizable,
                 variants: Vec::new(),
@@ -164,10 +188,38 @@ pub async fn zones(db: &SqlitePool) -> sqlx::Result<Vec<Zone>> {
 pub struct Faq {
     pub question: String,
     pub answer: String,
+    pub keywords: String,
+    pub on_home: bool,
 }
 
 pub async fn faqs(db: &SqlitePool) -> sqlx::Result<Vec<Faq>> {
-    sqlx::query_as!(Faq, "SELECT question, answer FROM faqs WHERE active = 1 ORDER BY position, id")
-        .fetch_all(db)
-        .await
+    sqlx::query_as!(
+        Faq,
+        r#"SELECT question, answer, keywords, on_home AS "on_home: bool"
+             FROM faqs WHERE active = 1 ORDER BY position, id"#
+    )
+    .fetch_all(db)
+    .await
+}
+
+#[derive(Clone, Debug)]
+pub struct Banner {
+    pub title: String,
+    pub body: String,
+    pub link_label: String,
+    pub link_path: String,
+}
+
+/// Avisos vigentes en la fecha dada. Las fechas vacías significan «sin límite».
+pub async fn banners(db: &SqlitePool, today: &str) -> sqlx::Result<Vec<Banner>> {
+    sqlx::query_as!(
+        Banner,
+        "SELECT title, body, link_label, link_path FROM banners
+          WHERE active = 1 AND (starts_on = '' OR starts_on <= ?) AND (ends_on = '' OR ends_on >= ?)
+          ORDER BY id DESC",
+        today,
+        today
+    )
+    .fetch_all(db)
+    .await
 }

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE admins SET password_hash = ? WHERE username = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "1fcb724a521b52ad22c890134fa55c4832bef5bab2b27e099bcbdd650d3bd248"
+}

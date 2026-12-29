@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE content_blocks SET value = ? WHERE key = 'chat_greeting'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "8213dcfc660f574ac5067a71a751e6ebd01f6edbce3ba6cd49bc7e33ba53f0bb"
+}

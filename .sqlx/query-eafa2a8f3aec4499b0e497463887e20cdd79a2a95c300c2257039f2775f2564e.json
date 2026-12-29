@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT title, body, link_label, link_path, starts_on, ends_on, active AS \"active: bool\" FROM banners WHERE id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "title",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "body",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "body"
+          }
+        }
+      },
+      {
+        "name": "link_label",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "link_label"
+          }
+        }
+      },
+      {
+        "name": "link_path",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "link_path"
+          }
+        }
+      },
+      {
+        "name": "starts_on",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "starts_on"
+          }
+        }
+      },
+      {
+        "name": "ends_on",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "ends_on"
+          }
+        }
+      },
+      {
+        "name": "active: bool",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "banners",
+            "name": "active"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "eafa2a8f3aec4499b0e497463887e20cdd79a2a95c300c2257039f2775f2564e"
+}

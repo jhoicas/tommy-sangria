@@ -158,7 +158,7 @@ pub struct NewOrder {
 }
 
 /// Una sola línea, sin caracteres de control ni marcas invisibles que alteren el sentido del texto.
-fn clean(s: &str) -> String {
+pub fn clean(s: &str) -> String {
     let visible: String = s
         .chars()
         .map(|c| if c.is_control() || c == '\u{2028}' || c == '\u{2029}' { ' ' } else { c })
@@ -169,7 +169,7 @@ fn clean(s: &str) -> String {
     visible.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-fn phone(s: &str) -> Option<String> {
+pub fn phone(s: &str) -> Option<String> {
     let s = s.trim();
     if !s.chars().all(|c| c.is_ascii_digit() || matches!(c, ' ' | '+' | '-' | '(' | ')' | '.')) {
         return None;
