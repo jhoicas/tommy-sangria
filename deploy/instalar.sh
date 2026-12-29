@@ -22,7 +22,7 @@ fi
 }
 
 # Si el servidor ya atiende otra página, se detiene antes de tocar nada.
-owner() { ss -ltnpH "sport = :$1" | grep -o 'users:(("[^"]*' | cut -d'"' -f2 | sort -u; }
+owner() { ss -ltnpH "sport = :$1" | sed -n 's/.*users:(("\([^"]*\)".*/\1/p' | sort -u; }
 for check in 80:caddy 443:caddy 8080:tommy-sangria; do
   port=${check%%:*}
   used=$(owner "$port")
