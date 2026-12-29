@@ -1,0 +1,23 @@
+# Generado por deploy/instalar.sh. Caddy obtiene y renueva solo el certificado HTTPS.
+{
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 2m
+			idle 2m
+		}
+	}
+}
+
+@DOMINIO@ {
+	request_body {
+		max_size 12MB
+	}
+	# Caddy descarta el X-Forwarded-For que mande el visitante y pone la IP real de la conexión.
+	reverse_proxy 127.0.0.1:8080 {
+		# Al reiniciar el programa, espera en vez de mostrar un error.
+		lb_try_duration 15s
+		lb_try_interval 250ms
+	}
+	header -Server
+}

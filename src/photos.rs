@@ -5,12 +5,13 @@ use std::io::Cursor;
 
 use axum::{
     extract::{Path, State},
-    http::header,
+    http::{HeaderMap, StatusCode, header},
     response::{IntoResponse, Response},
 };
-use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits, imageops::FilterType};
+use image::{codecs::jpeg::JpegEncoder, DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits, imageops::FilterType};
 
 use crate::{
+    cache::matches,
     error::AppError,
     security::{is_token, random_token},
     state::AppState,
@@ -25,6 +26,8 @@ pub struct Photo {
     pub height: u32,
     pub small: Vec<u8>,
     pub large: Vec<u8>,
+    /// JPG horizontal: WhatsApp y otras redes no siempre muestran WebP en la vista previa.
+    pub share: Vec<u8>,
 }
 
 pub fn process(bytes: &[u8]) -> Result<Photo, &'static str> {
@@ -76,7 +79,10 @@ pub fn process(bytes: &[u8]) -> Result<Photo, &'static str> {
     };
     let large = fit(&img, 1280);
     let small = fit(&large, 560);
-    Ok(Photo { width: large.width(), height: large.height(), small: encode(&small)?, large: encode(&large)? })
+    let mut share = Cursor::new(Vec::new());
+    let cover = large.resize_to_fill(1200, 630, FilterType::Triangle).to_rgb8();
+    JpegEncoder::new_with_quality(&mut share, 82).encode_image(&cover).map_err(|_| BROKEN)?;
+    Ok(Photo { width: large.width(), height: large.height(), small: encode(&small)?, large: encode(&large)?, share: share.into_inner() })
 }
 
 /// Guarda la foto, la asigna al producto y borra la anterior.
@@ -100,8 +106,8 @@ pub async fn save(
         .await?
         .ok_or(AppError::NotFound)?;
     sqlx::query!(
-        "INSERT INTO images (id, width, height, small, large) VALUES (?, ?, ?, ?, ?)",
-        id, w, h, photo.small, photo.large
+        "INSERT INTO images (id, width, height, small, large, share) VALUES (?, ?, ?, ?, ?, ?)",
+        id, w, h, photo.small, photo.large, photo.share
     )
     .execute(&mut *tx)
     .await?;
@@ -126,21 +132,29 @@ pub async fn remove(app: &AppState, product_id: i64) -> Result<(), AppError> {
 pub async fn serve(
     State(app): State<AppState>,
     Path((id, size)): Path<(String, String)>,
+    request: HeaderMap,
 ) -> Result<Response, AppError> {
     if !is_token(&id) {
         return Err(AppError::NotFound);
     }
+    // El identificador cambia con cada foto: la dirección siempre apunta al mismo contenido,
+    // y una revalidación se responde sin tocar la base.
+    let etag = format!("\"{id}-{size}\"");
+    let common = [(header::CACHE_CONTROL, "public, max-age=31536000, immutable".to_owned()), (header::ETAG, etag.clone())];
+    if matches(&request, &etag) {
+        return Ok((StatusCode::NOT_MODIFIED, common).into_response());
+    }
     let body = match size.as_str() {
         "s" => sqlx::query_scalar!("SELECT small FROM images WHERE id = ?", id).fetch_optional(&app.db).await?,
         "l" => sqlx::query_scalar!("SELECT large FROM images WHERE id = ?", id).fetch_optional(&app.db).await?,
+        "compartir.jpg" => {
+            sqlx::query_scalar!("SELECT share FROM images WHERE id = ?", id).fetch_optional(&app.db).await?.flatten()
+        }
         _ => None,
     }
     .ok_or(AppError::NotFound)?;
-    let headers = [
-        (header::CONTENT_TYPE, "image/webp"),
-        (header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
-    ];
-    Ok((headers, body).into_response())
+    let mime = if size.ends_with(".jpg") { "image/jpeg" } else { "image/webp" };
+    Ok((common, [(header::CONTENT_TYPE, mime)], body).into_response())
 }
 
 #[cfg(test)]
@@ -157,6 +171,8 @@ mod tests {
     fn photos_are_reencoded_and_reduced() {
         let p = process(&jpeg(2400, 1200)).unwrap();
         assert_eq!((p.width, p.height), (1280, 640));
+        let cover = image::load_from_memory(&p.share).unwrap();
+        assert_eq!((cover.width(), cover.height()), (1200, 630));
         for b in [&p.small, &p.large] {
             assert_eq!(image::guess_format(b).unwrap(), ImageFormat::WebP);
         }

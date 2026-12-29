@@ -58,9 +58,10 @@ impl Site {
             base_url: ORIGIN.into(),
             database_path: path.clone(),
             client_ip_header: Some("x-test-ip".parse().unwrap()),
+            trusted_proxies: vec!["127.0.0.1/32".parse().unwrap()],
             indexable: false,
         };
-        Self { app: app(AppState::new(config, db.clone())), db, path, cookie: String::new(), csrf: String::new() }
+        Self { app: app(AppState::new(config, db.clone())).layer(axum::Extension(axum::extract::ConnectInfo(std::net::SocketAddr::from(([127, 0, 0, 1], 9))))), db, path, cookie: String::new(), csrf: String::new() }
     }
 
     async fn logged_in() -> Self {
@@ -325,6 +326,9 @@ async fn photos_are_cleaned_replaced_and_served() {
     }
     let r = s.get(&urls[1]).await;
     assert_eq!((r.status(), &r.headers()[header::CONTENT_TYPE]), (StatusCode::OK, &"image/webp".parse().unwrap()));
+    let share = urls[1].replace("/s", "/compartir.jpg");
+    assert!(text(s.get("/producto/sangria-tinta").await).await.contains(&format!("og:image\" content=\"{ORIGIN}{share}")));
+    assert_eq!(s.get(&share).await.headers()[header::CONTENT_TYPE], "image/jpeg");
     assert_eq!(s.get(&urls[0]).await.status(), StatusCode::NOT_FOUND, "la foto anterior se borra");
     assert!(text(s.get("/producto/sangria-tinta").await).await.contains(&urls[1]));
     assert_eq!(s.get("/foto/..%2f..%2fetc/s").await.status(), StatusCode::NOT_FOUND);
@@ -384,7 +388,7 @@ async fn delivery_rules_reach_the_booking_form() {
 async fn texts_banners_and_orders_are_managed() {
     let s = Site::logged_in().await;
     let mut form = vec![("hero_title", "Título <nuevo>")];
-    for k in ["hero_text", "sangria_title", "sangria_text", "extras_title", "how_title", "final_title", "final_text", "cat1_nombre", "cat1_frase", "cat2_nombre", "cat2_frase", "cat3_nombre", "cat3_frase"] {
+    for k in ["hero_text", "sangria_title", "sangria_text", "extras_title", "how_title", "final_title", "final_text", "privacy_text", "cat1_nombre", "cat1_frase", "cat2_nombre", "cat2_frase", "cat3_nombre", "cat3_frase"] {
         form.push((k, "Texto"));
     }
     assert_eq!(s.post("/admin/textos", &form).await.status(), StatusCode::SEE_OTHER);

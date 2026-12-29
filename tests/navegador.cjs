@@ -32,7 +32,7 @@ async function open(browser, opts = {}) {
 
 async function layout(browser, [width, height]) {
   const p = await open(browser, { viewport: { width, height } });
-  for (const path of ["/", "/catalogo", "/producto/caja-sangria-y-quesos", "/reservar", "/privacidad"]) {
+  for (const path of ["/", "/catalogo", "/producto/caja-sangria-y-quesos", "/reservar", "/privacidad", "/entregas/jamundi"]) {
     await p.goto(BASE + path);
     if (path === "/") await p.locator("[data-add]").first().click();
     await p.evaluate(() => document.fonts.ready);

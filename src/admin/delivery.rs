@@ -11,7 +11,7 @@ use crate::{
     auth::{self, Session},
     db,
     error::AppError,
-    format::{cop, iso, long_date, parse_cop, parse_iso, today_bogota},
+    format::{cop, iso, long_date, parse_cop, parse_iso, slug, today_bogota},
     state::AppState,
 };
 
@@ -22,6 +22,8 @@ struct Row {
     name: String,
     /// Domicilio en pesos para las ciudades; cupo para las franjas.
     value: String,
+    /// Solo ciudades: texto de su página de entregas.
+    intro: String,
     active: bool,
 }
 
@@ -34,23 +36,23 @@ struct Model {
 }
 
 fn blank() -> Row {
-    Row { id: None, name: String::new(), value: String::new(), active: true }
+    Row { id: None, name: String::new(), value: String::new(), intro: String::new(), active: true }
 }
 
 async fn load(app: &AppState) -> Result<Model, AppError> {
-    let zones = sqlx::query!(r#"SELECT id, name, fee_cop, active AS "active: bool" FROM zones ORDER BY position, id"#).fetch_all(&app.db).await?;
+    let zones = sqlx::query!(r#"SELECT id, name, fee_cop, intro, active AS "active: bool" FROM zones ORDER BY position, id"#).fetch_all(&app.db).await?;
     let slots = sqlx::query!(r#"SELECT id, label, capacity, active AS "active: bool" FROM time_slots ORDER BY position, id"#).fetch_all(&app.db).await?;
     let settings = db::settings(&app.db).await?;
     let closed: Vec<&str> = settings.get("closed_weekdays").split(',').collect();
     Ok(Model {
         zones: zones
             .into_iter()
-            .map(|z| Row { id: Some(z.id), name: z.name, value: z.fee_cop.map(|f| cop(f).replace('$', "")).unwrap_or_default(), active: z.active })
+            .map(|z| Row { id: Some(z.id), name: z.name, value: z.fee_cop.map(|f| cop(f).replace('$', "")).unwrap_or_default(), intro: z.intro, active: z.active })
             .chain([blank()])
             .collect(),
         slots: slots
             .into_iter()
-            .map(|s| Row { id: Some(s.id), name: s.label, value: s.capacity.to_string(), active: s.active })
+            .map(|s| Row { id: Some(s.id), name: s.label, value: s.capacity.to_string(), intro: String::new(), active: s.active })
             .chain([blank()])
             .collect(),
         lead: settings.int("lead_days", 2),
@@ -67,6 +69,12 @@ fn rows(prefix: &str, list: &[Row], name: &str, value: &str) -> Html {
                 div.field { label for={ (prefix) (i) "_nombre" } { @if r.id.is_none() { "Agregar: " } (name) } input id={ (prefix) (i) "_nombre" } name={ (prefix) (i) "_nombre" } type="text" maxlength="60" value=(r.name); }
                 div.field.short { label for={ (prefix) (i) "_valor" } { (value) } input id={ (prefix) (i) "_valor" } name={ (prefix) (i) "_valor" } type="text" inputmode="numeric" maxlength="12" value=(r.value); }
                 (tick("Activa", &format!("{prefix}{i}_activa"), r.active))
+                @if prefix == "z" {
+                    div.field.whole {
+                        label for={ "z" (i) "_texto" } { "Texto de la página de entregas (opcional)" }
+                        textarea id={ "z" (i) "_texto" } name={ "z" (i) "_texto" } rows="2" maxlength="600" { (r.intro) }
+                    }
+                }
             }
         }
     }
@@ -80,7 +88,7 @@ async fn view(app: &AppState, s: &Session, m: &Model, flash: Option<u8>, problem
             (csrf(s))
             fieldset {
                 legend { "Ciudades y domicilio" }
-                p.hint { "Si dejas el domicilio vacío, el cliente verá que se confirma por WhatsApp. Escribe 0 si es gratis." }
+                p.hint { "Si dejas el domicilio vacío, el cliente verá que se confirma por WhatsApp. Escribe 0 si es gratis. Cada ciudad activa tiene su propia página para buscadores: cuenta allí algo útil y propio, como barrios que cubres o puntos de encuentro." }
                 (rows("z", &m.zones, "Ciudad", "Domicilio"))
             }
             fieldset {
@@ -97,7 +105,7 @@ async fn view(app: &AppState, s: &Session, m: &Model, flash: Option<u8>, problem
             }
             fieldset {
                 legend { "Días sin entrega cada semana" }
-                div.ticks { @for (i, d) in DAYS.iter().enumerate() { (tick(d, &format!("cerrado{}", i + 1), m.closed[i])) } }
+                div.ticks { @for (i, d) in DAYS.iter().enumerate() { (tick(d, &format!("cerrado{}", i + 1), m.closed.get(i) == Some(&true))) } }
             }
             (save_button())
         }
@@ -137,7 +145,8 @@ fn read_rows(f: &Fields, prefix: &str, what: &str, bad: &mut Problems) -> Vec<Ro
             continue;
         }
         let name = f.line(&key("nombre"), what, 1, 60, bad);
-        out.push(Row { id, name, value: f.get(&key("valor")).trim().to_owned(), active: f.on(&key("activa")) });
+        let intro = f.text(&key("texto"), "Texto de la ciudad", 0, 600, bad);
+        out.push(Row { id, name, value: f.get(&key("valor")).trim().to_owned(), intro, active: f.on(&key("activa")) });
     }
     if !out.iter().any(|r| r.active) {
         bad.push(format!("Deja al menos una opción activa en «{what}»."));
@@ -160,7 +169,7 @@ pub async fn save(State(app): State<AppState>, f: Fields) -> Result<Response, Ap
         if fee.is_none() && !z.value.is_empty() {
             bad.push(format!("Revisa el domicilio de {}. Escríbelo en pesos o déjalo vacío.", z.name));
         }
-        if m.zones.iter().filter(|o| o.name.eq_ignore_ascii_case(&z.name)).count() > 1 {
+        if m.zones.iter().filter(|o| slug(&o.name) == slug(&z.name)).count() > 1 {
             bad.push(format!("La ciudad {} está repetida.", z.name));
         }
         fees.push(fee);
@@ -189,8 +198,8 @@ pub async fn save(State(app): State<AppState>, f: Fields) -> Result<Response, Ap
     for (i, (z, fee)) in m.zones.iter().zip(&fees).enumerate() {
         let pos = i64::try_from(i).unwrap_or(0);
         match z.id {
-            Some(id) => sqlx::query!("UPDATE zones SET name = ?, fee_cop = ?, active = ? WHERE id = ?", z.name, fee, z.active, id).execute(&mut *tx).await?,
-            None => sqlx::query!("INSERT INTO zones (name, fee_cop, active, position) VALUES (?, ?, ?, ?)", z.name, fee, z.active, pos).execute(&mut *tx).await?,
+            Some(id) => sqlx::query!("UPDATE zones SET name = ?, fee_cop = ?, intro = ?, active = ? WHERE id = ?", z.name, fee, z.intro, z.active, id).execute(&mut *tx).await?,
+            None => sqlx::query!("INSERT INTO zones (name, fee_cop, intro, active, position) VALUES (?, ?, ?, ?, ?)", z.name, fee, z.intro, z.active, pos).execute(&mut *tx).await?,
         };
     }
     for (i, (s, cap)) in m.slots.iter().zip(&caps).enumerate() {

@@ -38,9 +38,10 @@ async fn site_at(base_url: &str) -> Site {
         base_url: base_url.into(),
         database_path: path.clone(),
         client_ip_header: Some("x-test-ip".parse().unwrap()),
+            trusted_proxies: vec!["127.0.0.1/32".parse().unwrap()],
         indexable: false,
     };
-    Site { app: app(AppState::new(config, db.clone())), db, path }
+    Site { app: app(AppState::new(config, db.clone())).layer(axum::Extension(axum::extract::ConnectInfo(std::net::SocketAddr::from(([127, 0, 0, 1], 9))))), db, path }
 }
 
 async fn site() -> Site {

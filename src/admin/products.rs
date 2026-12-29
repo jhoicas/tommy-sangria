@@ -12,7 +12,7 @@ use crate::{
     auth::{self, Session},
     db::Category,
     error::AppError,
-    format::{cop, parse_cop},
+    format::{cop, parse_cop, slug},
     photos, security,
     state::AppState,
 };
@@ -248,23 +248,6 @@ fn parse(f: &Fields, cats: &[Category]) -> (Model, Vec<i64>, Problems) {
     (m, prices, bad)
 }
 
-/// Dirección legible y estable: `sangria-de-mango`. No cambia al editar el nombre, para no romper enlaces.
-fn slug(name: &str) -> String {
-    let mut out = String::new();
-    for c in name.to_lowercase().chars() {
-        let c = match c {
-            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' | 'ü' => 'u', 'ñ' => 'n', c => c,
-        };
-        if c.is_ascii_alphanumeric() {
-            out.push(c);
-        } else if !out.ends_with('-') && !out.is_empty() {
-            out.push('-');
-        }
-    }
-    let out = out.trim_end_matches('-');
-    if out.is_empty() { "producto".into() } else { out.into() }
-}
-
 async fn store(app: &AppState, f: &Fields, id: Option<i64>) -> Result<Response, AppError> {
     let cats = categories(app).await?;
     let (mut m, prices, bad) = parse(f, &cats);
@@ -392,13 +375,4 @@ pub async fn remove_photo(State(app): State<AppState>, Path(id): Path<i64>, f: F
     photos::remove(&app, id).await?;
     auth::audit(&app.db, &f.session.username, &format!("Quitó la foto del producto {id}")).await?;
     Ok(saved(&format!("/admin/productos/{id}")))
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn slugs() {
-        assert_eq!(super::slug("  Sangría de Maracuyá & Piña! "), "sangria-de-maracuya-pina");
-        assert_eq!(super::slug("¡¡!!"), "producto");
-    }
 }

@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Órdenes del servidor. Se instala en /usr/local/bin/tommy.
+set -euo pipefail
+
+BIN=/usr/local/lib/tommy/tommy-sangria
+ENV=/etc/tommy/tommy.env
+DATA=/var/lib/tommy
+SRC=/opt/tommy-sangria
+
+[ "$(id -u)" = 0 ] || { echo "Ejecuta esta orden con sudo." >&2; exit 1; }
+cd /
+
+# El programa siempre corre como el usuario «tommy», para que la base no quede a nombre de root.
+# shellcheck source=/dev/null
+run() { (set -a; . "$ENV"; set +a; umask 077; exec runuser -u tommy -- "$BIN" "$@"); }
+
+healthy() {
+  for _ in $(seq 40); do
+    curl -fsS -m 2 -o /dev/null http://127.0.0.1:8080/salud 2>/dev/null && return 0
+    sleep 0.5
+  done
+  return 1
+}
+
+swap_database() { # archivo
+  systemctl stop tommy
+  rm -f "$DATA/tommy.db-wal" "$DATA/tommy.db-shm"
+  install -o tommy -g tommy -m 600 "$1" "$DATA/tommy.db.nueva"
+  mv -f "$DATA/tommy.db.nueva" "$DATA/tommy.db"
+  systemctl start tommy
+}
+
+case "${1:-}" in
+  actualizar)
+    git -C "$SRC" pull --ff-only
+    exec bash "$SRC/deploy/instalar.sh"
+    ;;
+  restaurar)
+    [ -f "${2:-}" ] || { echo "Uso: tommy restaurar /var/lib/tommy/respaldos/tommy-....db" >&2; exit 1; }
+    copy=$(realpath "$2")
+    # Primero se guarda lo que hay ahora, por si la copia elegida no era la correcta.
+    run respaldo "$DATA/antes-de-restaurar" 5 || {
+      echo "No se pudo copiar la base actual; se deja en $DATA/tommy.db.anterior" >&2
+      cp -p "$DATA/tommy.db" "$DATA/tommy.db.anterior"
+    }
+    swap_database "$copy"
+    healthy || { echo "La página no arrancó. Mira: journalctl -u tommy -n 50" >&2; exit 1; }
+    echo "Base restaurada desde $copy"
+    ;;
+  publicar)
+    sed -i 's/^INDEXABLE=.*/INDEXABLE=true/' "$ENV"
+    systemctl restart tommy
+    healthy && echo "Listo: los buscadores ya pueden mostrar la página."
+    ;;
+  estado)
+    systemctl --no-pager status tommy tommy-respaldo.timer || true
+    healthy && echo "La página responde."
+    ;;
+  admin) run "$@" ;;
+  respaldo) run respaldo "${2:-$DATA/respaldos}" "${3:-14}" ;;
+  *)
+    echo "Uso: tommy estado | publicar | actualizar | respaldo | restaurar <copia> | admin crear <usuario> | admin clave <usuario>" >&2
+    exit 1
+    ;;
+esac

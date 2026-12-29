@@ -1,18 +1,20 @@
 use maud::{Html, html};
-use serde_json::json;
 
 use super::{Page, buy, layout, picture};
 use crate::{
     config::Config,
-    db::{Catalog, Product, Texts},
+    db::{Catalog, Product, Settings},
     format::cop,
+    seo,
 };
 
-pub fn list(config: &Config, settings: &Texts, catalog: &Catalog) -> Html {
+pub fn list(config: &Config, settings: &Settings, catalog: &Catalog) -> Html {
+    let places = settings.places();
     let page = Page {
-        title: "Sangrías, tablas de quesos y regalos en Cali | Tommy Sangría",
-        description: "Catálogo de Tommy Sangría: sangría artesanal, tablas de quesos y regalos personalizados con entrega en Cali, Jamundí y Yumbo.",
+        title: &format!("Sangrías, tablas de quesos y regalos en {places} | Tommy Sangría"),
+        description: &format!("Precios de sangría artesanal, tablas de quesos y regalos personalizados con entrega en {places}."),
         path: "/catalogo",
+        json_ld: vec![seo::listing(config, catalog), seo::crumbs(config, &[("Catálogo", "/catalogo")])],
         ..Page::default()
     };
     layout(config, settings, page, html! {
@@ -39,29 +41,18 @@ pub fn list(config: &Config, settings: &Texts, catalog: &Catalog) -> Html {
     })
 }
 
-pub fn detail(config: &Config, settings: &Texts, p: &Product) -> Html {
-    let title = format!("{} en Cali, Jamundí y Yumbo | Tommy Sangría", p.name);
+pub fn detail(config: &Config, settings: &Settings, p: &Product) -> Html {
+    let title = format!("{} en {} | Tommy Sangría", p.name, settings.places());
     let path = format!("/producto/{}", p.slug);
-    let description = format!("{} Desde {}. Reserva con entrega en Cali, Jamundí y Yumbo.", p.summary, cop(p.from_price()));
-    let url = format!("{}{path}", config.base_url);
-    let mut data = json!({
-        "@context": "https://schema.org",
-        "@type": "Product",
-        "name": p.name,
-        "description": p.description,
-        "url": url,
-        "brand": {"@type": "Brand", "name": settings.get("business_name")},
-        "offers": p.variants.iter().map(|v| json!({
-            "@type": "Offer", "name": v.label, "price": v.price_cop, "priceCurrency": "COP",
-            "availability": "https://schema.org/InStock", "url": url,
-            "seller": {"@id": format!("{}/#negocio", config.base_url)}
-        })).collect::<Vec<_>>()
-    });
-    if let Some(f) = &p.photo {
-        data["image"] = json!(format!("{}{}", config.base_url, f.url("l")));
-    }
+    let description = format!("{} Desde {}. Reserva con entrega en {}.", p.summary, cop(p.from_price()), settings.places());
     let page = Page {
-        title: &title, description: &description, path: &path, json_ld: vec![data], ..Page::default()
+        title: &title, description: &description, path: &path,
+        json_ld: vec![
+            seo::product(config, settings, p),
+            seo::crumbs(config, &[("Catálogo", "/catalogo"), (&p.name, &path)]),
+        ],
+        image: p.photo.as_ref().filter(|f| f.share).map(|f| f.url("compartir.jpg")),
+        ..Page::default()
     };
     layout(config, settings, page, html! {
         div.wrap.plain.detail {

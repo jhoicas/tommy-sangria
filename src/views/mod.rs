@@ -1,5 +1,6 @@
 pub mod booking;
 pub mod catalog;
+pub mod city;
 pub mod home;
 
 use maud::{DOCTYPE, Html, html};
@@ -9,7 +10,7 @@ use crate::{
     art, assets,
     chat::Reply,
     config::Config,
-    db::{Product, Texts},
+    db::{Product, Settings},
     format::{cop, whatsapp_link},
 };
 
@@ -20,15 +21,17 @@ pub struct Page<'a> {
     pub noindex: bool,
     pub flow: bool,
     pub json_ld: Vec<Value>,
+    /// Foto propia para la vista previa al compartir (JPG de 1200 x 630).
+    pub image: Option<String>,
 }
 
 impl Default for Page<'_> {
     fn default() -> Self {
-        Self { title: "", description: "", path: "/", noindex: false, flow: false, json_ld: Vec::new() }
+        Self { title: "", description: "", path: "/", noindex: false, flow: false, json_ld: Vec::new(), image: None }
     }
 }
 
-pub fn layout(config: &Config, settings: &Texts, page: Page, body: Html) -> Html {
+pub fn layout(config: &Config, settings: &Settings, page: Page, body: Html) -> Html {
     let url = format!("{}{}", config.base_url, page.path);
     let whatsapp = whatsapp_link(settings.get("whatsapp"), "Hola, Tommy Sangría. Tengo una pregunta.");
     let instagram = settings.get("instagram");
@@ -46,7 +49,7 @@ pub fn layout(config: &Config, settings: &Texts, page: Page, body: Html) -> Html
                 meta property="og:title" content=(page.title);
                 meta property="og:description" content=(page.description);
                 meta property="og:url" content=(url);
-                meta property="og:image" content={ (config.base_url) (assets::url("og.png")) };
+                meta property="og:image" content={ (config.base_url) (page.image.unwrap_or_else(|| assets::url("og.png"))) };
                 meta property="og:image:width" content="1200";
                 meta property="og:image:height" content="630";
                 meta name="twitter:card" content="summary_large_image";
@@ -66,7 +69,8 @@ pub fn layout(config: &Config, settings: &Texts, page: Page, body: Html) -> Html
                     div.wrap.foot-grid {
                         div {
                             p.foot-name { (settings.get("business_name")) }
-                            p { "Entregas en Cali, Jamundí y Yumbo." }
+                            p { "Entregas a domicilio" }
+                            ul.foot-places { @for z in &settings.zones { li { a href=(z.path()) { (z.name) } } } }
                         }
                         ul.foot-links {
                             li { a href=(whatsapp) rel="noopener noreferrer" target="_blank" { "Escribir por WhatsApp" } }
@@ -182,7 +186,7 @@ pub fn error_page(title: &str, text: &str) -> Html {
     }
 }
 
-pub fn help(config: &Config, settings: &Texts, greeting: &str, asked: &str, reply: Option<&Reply>) -> Html {
+pub fn help(config: &Config, settings: &Settings, greeting: &str, asked: &str, reply: Option<&Reply>) -> Html {
     let page = Page {
         title: "Ayuda | Tommy Sangría",
         description: "Resuelve dudas sobre entregas, pagos y reservas de Tommy Sangría.",
@@ -208,7 +212,7 @@ pub fn help(config: &Config, settings: &Texts, greeting: &str, asked: &str, repl
     })
 }
 
-pub fn privacy(config: &Config, settings: &Texts) -> Html {
+pub fn privacy(config: &Config, settings: &Settings, text: &str) -> Html {
     let page = Page {
         title: "Tratamiento de datos | Tommy Sangría",
         description: "Qué datos pedimos al reservar, para qué los usamos y cómo pedir que los borremos.",
@@ -218,15 +222,9 @@ pub fn privacy(config: &Config, settings: &Texts) -> Html {
     layout(config, settings, page, html! {
         article.wrap.plain.prose {
             h1 { "Tratamiento de datos" }
-            p.draft { "Texto provisional. Debe revisarlo y aprobarlo el negocio antes de publicar." }
-            h2 { "Qué pedimos y para qué" }
-            p { "Al reservar pedimos tu nombre, celular, dirección e indicaciones de entrega. Los usamos solo para preparar, confirmar y entregar tu pedido." }
-            h2 { "Con quién los compartimos" }
-            p { "Con quien hace la entrega. Si abres WhatsApp desde tu pedido, el resumen viaja por ese servicio y aplican sus condiciones." }
-            h2 { "Tus derechos" }
-            p { "Según la Ley 1581 de 2012 puedes conocer, corregir o pedir que borremos tus datos. Escríbenos por WhatsApp al número que aparece al final de esta página." }
-            h2 { "Qué guarda este sitio en tu dispositivo" }
-            p { "Los productos que agregas a tu pedido y una cookie de seguridad para el formulario. Las preguntas del chat no se guardan. No usamos cookies de publicidad ni rastreadores." }
+            @for line in text.lines().filter(|l| !l.is_empty()) {
+                @if let Some(title) = line.strip_prefix("## ") { h2 { (title) } } @else { p { (line) } }
+            }
         }
     })
 }

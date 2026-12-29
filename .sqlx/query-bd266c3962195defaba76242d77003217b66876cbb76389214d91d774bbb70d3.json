@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE zones SET name = ?, fee_cop = ?, intro = ?, active = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "bd266c3962195defaba76242d77003217b66876cbb76389214d91d774bbb70d3"
+}

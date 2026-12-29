@@ -23,8 +23,17 @@ cargo run --release -- admin crear tommy
 
 Luego abre <http://localhost:8080/admin>. Si la olvidas, cámbiala con `admin clave tommy`; eso también cierra las sesiones abiertas.
 
-La base `data/tommy.db` guarda todo: contenido, fotos y pedidos. Copiarla es la copia de seguridad.
-Con el programa en marcha usa `sqlite3 data/tommy.db ".backup copia.db"`, no una copia simple del archivo.
+La base `data/tommy.db` guarda todo: contenido, fotos y pedidos. Para copiarla sin detener la página:
+
+```bash
+cargo run --release -- respaldo respaldos
+```
+
+Conserva las últimas 14 copias, o las que digas al final de la orden.
+
+## Publicarla
+
+Sigue [docs/PUBLICAR.md](docs/PUBLICAR.md): servidor Ubuntu, systemd y Caddy con HTTPS automático.
 
 ## Configuración
 
@@ -33,7 +42,8 @@ Con el programa en marcha usa `sqlite3 data/tommy.db ".backup copia.db"`, no una
 | `BASE_URL` | `http://localhost:8080` | Dirección pública. Con `https://` activa HSTS y cookies `__Host-` |
 | `BIND` | `127.0.0.1:8080` | Dirección donde escucha |
 | `DATABASE_PATH` | `data/tommy.db` | Archivo SQLite |
-| `CLIENT_IP_HEADER` | sin definir | Cabecera con la IP real. Definir solo detrás de un proxy que la sobrescriba |
+| `CLIENT_IP_HEADER` | sin definir | Cabecera donde el proxy pone la IP real. Obligatoria con `https://` |
+| `TRUSTED_PROXIES` | `127.0.0.1/32,::1/128` | Direcciones de los proxies propios. La cabecera de cualquier otro origen se ignora |
 | `INDEXABLE` | `false` | `true` permite aparecer en buscadores. No activar con datos provisionales |
 
 ## Pruebas
@@ -51,5 +61,11 @@ CLAVE='...' USUARIO=prueba node tests/navegador-panel.cjs
 ```
 
 Las dos últimas necesitan Playwright y el servidor en marcha. La del panel cambia datos: úsala con una base de prueba.
+
+Para revisar vulnerabilidades conocidas en las dependencias (`cargo install cargo-audit`):
+
+```bash
+cargo audit
+```
 
 Si cambias una consulta SQL, ejecuta `cargo sqlx prepare` con `DATABASE_URL` definido y guarda `.sqlx/`.

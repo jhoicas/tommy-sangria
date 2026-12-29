@@ -39,9 +39,9 @@ pub fn long_date(date: Date) -> String {
     ];
     format!(
         "{} {} de {} de {}",
-        DAYS[usize::from(date.weekday().number_days_from_monday())],
+        DAYS.get(usize::from(date.weekday().number_days_from_monday())).copied().unwrap_or_default(),
         date.day(),
-        MONTHS[usize::from(u8::from(date.month())) - 1],
+        MONTHS.get(usize::from(u8::from(date.month())) - 1).copied().unwrap_or_default(),
         date.year()
     )
 }
@@ -66,6 +66,23 @@ pub fn parse_cop(s: &str) -> Option<i64> {
         && groups.all(|g| g.len() == 3)
         && s.bytes().all(|b| b.is_ascii_digit() || b == b'.');
     (plain || dotted).then(|| s.replace('.', "").parse().ok()).flatten().filter(|v| *v <= 100_000_000)
+}
+
+/// Texto legible para direcciones: `sangria-de-mango`.
+pub fn slug(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.to_lowercase().chars() {
+        let c = match c {
+            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' | 'ü' => 'u', 'ñ' => 'n', c => c,
+        };
+        if c.is_ascii_alphanumeric() {
+            out.push(c);
+        } else if !out.ends_with('-') && !out.is_empty() {
+            out.push('-');
+        }
+    }
+    let out = out.trim_end_matches('-');
+    if out.is_empty() { "sin-nombre".into() } else { out.into() }
 }
 
 pub fn whatsapp_link(number: &str, message: &str) -> String {
@@ -115,5 +132,12 @@ mod tests {
     fn whatsapp_message_is_fully_encoded() {
         let url = whatsapp_link("+57 315 301 0007", "Hola & adiós\n#1");
         assert_eq!(url, "https://wa.me/573153010007?text=Hola%20%26%20adi%C3%B3s%0A%231");
+    }
+
+    #[test]
+    fn slugs() {
+        assert_eq!(slug("  Sangría de Maracuyá & Piña! "), "sangria-de-maracuya-pina");
+        assert_eq!(slug("Jamundí"), "jamundi");
+        assert_eq!(slug("¡¡!!"), "sin-nombre");
     }
 }

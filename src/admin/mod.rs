@@ -221,7 +221,7 @@ fn area(label: &str, name: &str, value: &str, max: usize, required: bool, hint: 
     html! {
         div.field {
             label for=(name) { (label) }
-            textarea id=(name) name=(name) rows="4" maxlength=(max) required[required] aria-describedby=[(!hint.is_empty()).then(|| format!("h-{name}"))] { (value) }
+            textarea id=(name) name=(name) rows=(if max > 2000 { 16 } else { 4 }) maxlength=(max) required[required] aria-describedby=[(!hint.is_empty()).then(|| format!("h-{name}"))] { (value) }
             @if !hint.is_empty() { p.hint id={ "h-" (name) } { (hint) } }
         }
     }

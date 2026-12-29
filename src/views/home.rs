@@ -1,11 +1,11 @@
 use maud::{Html, html};
-use serde_json::json;
 
 use super::{Page, buy, flow, layout, picture};
 use crate::{
     art,
     config::Config,
-    db::{Banner, Catalog, Faq, Texts},
+    db::{Banner, Catalog, Faq, Settings, Texts},
+    seo,
 };
 
 const RIGHT: &str = "M96 0C96 25 94.500 25 94.500 50C94.500 75 96 75 96 100";
@@ -15,46 +15,20 @@ const LEFT_M: &str = "M1.700 0C1.700 25 2.200 25 2.200 50C2.200 75 1.700 75 1.70
 
 pub fn page(
     config: &Config,
-    settings: &Texts,
+    settings: &Settings,
     content: &Texts,
     catalog: &Catalog,
     faqs: &[Faq],
     banners: &[Banner],
 ) -> Html {
     let t = |k: &str| content.get(k).to_owned();
-    let areas = ["Cali", "Jamundí", "Yumbo"].map(|c| {
-        json!({
-            "@type": "City", "name": c,
-            "containedInPlace": {"@type": "AdministrativeArea", "name": "Valle del Cauca, Colombia"}
-        })
-    });
-    let business = json!({
-        "@context": "https://schema.org",
-        "@type": "FoodEstablishment",
-        "@id": format!("{}/#negocio", config.base_url),
-        "name": settings.get("business_name"),
-        "description": content.get("hero_text"),
-        "url": config.base_url,
-        "telephone": format!("+{}", settings.get("whatsapp")),
-        "sameAs": [format!("https://www.instagram.com/{}/", settings.get("instagram"))],
-        "areaServed": areas,
-        "address": {"@type": "PostalAddress", "addressLocality": "Cali", "addressRegion": "Valle del Cauca", "addressCountry": "CO"},
-        "currenciesAccepted": "COP"
-    });
-    let faq = json!({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": faqs.iter().filter(|f| f.on_home).map(|f| json!({
-            "@type": "Question", "name": f.question,
-            "acceptedAnswer": {"@type": "Answer", "text": f.answer}
-        })).collect::<Vec<_>>()
-    });
+    let places = settings.places();
     let page = Page {
-        title: "Sangría artesanal en Cali, Jamundí y Yumbo | Tommy Sangría",
-        description: "Reserva sangría artesanal, tablas de quesos y regalos personalizados con entrega en Cali, Jamundí y Yumbo. Elige fecha y franja. Más de 6 años celebrando contigo.",
+        title: &format!("Sangría artesanal en {places} | Tommy Sangría"),
+        description: &format!("Reserva sangría artesanal, tablas de quesos y regalos con entrega en {places}. Elige fecha y franja. Más de 6 años celebrando contigo."),
         path: "/",
         flow: true,
-        json_ld: vec![business, faq],
+        json_ld: [Some(seo::business(config, settings, content, catalog)), seo::faq(faqs)].into_iter().flatten().collect(),
         ..Page::default()
     };
     layout(config, settings, page, html! {
@@ -131,7 +105,7 @@ pub fn page(
                 h2 { (t("how_title")) }
                 ol.steps {
                     li { span.step-drop aria-hidden="true" { "1" } div { h3 { "Arma tu pedido" } p { "Agrega sangrías, tablas o regalos. En los regalos puedes escribir el mensaje de la tarjeta." } } }
-                    li { span.step-drop aria-hidden="true" { "2" } div { h3 { "Elige día y franja" } p { "Verás los días disponibles para Cali, Jamundí o Yumbo. Tu cupo queda guardado al enviar la reserva." } } }
+                    li { span.step-drop aria-hidden="true" { "2" } div { h3 { "Elige día y franja" } p { "Verás los días y las franjas con cupo en tu ciudad. Tu cupo queda guardado al enviar la reserva." } } }
                     li { span.step-drop aria-hidden="true" { "3" } div { h3 { "Cierra por transferencia o WhatsApp" } p { "Recibes un código y el resumen listo para enviarnos. Te confirmamos por ahí." } } }
                 }
             }

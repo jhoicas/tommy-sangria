@@ -30,6 +30,7 @@ select { width: 100%; min-height: 50px; padding: 10px 14px; background: #fff; bo
 .variant { display: grid; gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--linea); }
 .variant .field { margin-bottom: 4px; }
 @media (min-width: 640px) { .variant { grid-template-columns: minmax(0, 1fr) 130px 130px; align-items: end; } }
+.variant .whole { grid-column: 1 / -1; }
 .ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .good { padding: 13px 18px; margin-bottom: 20px; border-radius: 10px; background: #dcf1de; color: #143d1b; font-weight: 600; white-space: pre-line; }
 .panel .summary-errors { margin: 0 0 22px; }

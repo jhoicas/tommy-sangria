@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT id, name, fee_cop, active AS \"active: bool\" FROM zones ORDER BY position, id",
+  "query": "SELECT id, name, fee_cop, intro, active AS \"active: bool\" FROM zones ORDER BY position, id",
   "describe": {
     "columns": [
       {
@@ -37,8 +37,19 @@
         }
       },
       {
-        "name": "active: bool",
+        "name": "intro",
         "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "zones",
+            "name": "intro"
+          }
+        }
+      },
+      {
+        "name": "active: bool",
+        "ordinal": 4,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -55,8 +66,9 @@
       false,
       false,
       true,
+      false,
       false
     ]
   },
-  "hash": "17f0c7b711f41b8d09155250096e0876ca5647d81d16d15c854b5b0de2350d2a"
+  "hash": "a1328f17e3f80ca0f823fd32cbe74631756f0bc099b8276c12e1e296240a3691"
 }

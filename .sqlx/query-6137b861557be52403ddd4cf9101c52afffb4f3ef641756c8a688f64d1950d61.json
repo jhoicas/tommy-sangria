@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT p.id, p.category_id, p.slug, p.name, p.summary, p.description, p.art,\n                  p.alcoholic AS \"alcoholic: bool\", p.personalizable AS \"personalizable: bool\",\n                  i.id AS \"photo_id?\", i.width AS \"photo_w?\", i.height AS \"photo_h?\",\n                  v.id AS variant_id, v.label, v.price_cop\n             FROM products p\n             JOIN product_variants v ON v.product_id = p.id AND v.active = 1\n             JOIN categories c ON c.id = p.category_id\n             LEFT JOIN images i ON i.id = p.image_id\n            WHERE p.active = 1\n            ORDER BY c.position, p.position, p.id, v.position, v.id",
+  "query": "SELECT p.id, p.category_id, p.slug, p.name, p.summary, p.description, p.art, p.updated_at,\n                  p.alcoholic AS \"alcoholic: bool\", p.personalizable AS \"personalizable: bool\",\n                  i.id AS \"photo_id?\", i.width AS \"photo_w?\", i.height AS \"photo_h?\", i.share IS NOT NULL AS \"share!: bool\",\n                  v.id AS variant_id, v.label, v.price_cop\n             FROM products p\n             JOIN product_variants v ON v.product_id = p.id AND v.active = 1\n             JOIN categories c ON c.id = p.category_id\n             LEFT JOIN images i ON i.id = p.image_id\n            WHERE p.active = 1\n            ORDER BY c.position, p.position, p.id, v.position, v.id",
   "describe": {
     "columns": [
       {
@@ -81,8 +81,19 @@
         }
       },
       {
-        "name": "alcoholic: bool",
+        "name": "updated_at",
         "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "name": "alcoholic: bool",
+        "ordinal": 8,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -93,7 +104,7 @@
       },
       {
         "name": "personalizable: bool",
-        "ordinal": 8,
+        "ordinal": 9,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -104,7 +115,7 @@
       },
       {
         "name": "photo_id?",
-        "ordinal": 9,
+        "ordinal": 10,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -115,7 +126,7 @@
       },
       {
         "name": "photo_w?",
-        "ordinal": 10,
+        "ordinal": 11,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -126,7 +137,7 @@
       },
       {
         "name": "photo_h?",
-        "ordinal": 11,
+        "ordinal": 12,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -136,8 +147,14 @@
         }
       },
       {
+        "name": "share!: bool",
+        "ordinal": 13,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
         "name": "variant_id",
-        "ordinal": 12,
+        "ordinal": 14,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -148,7 +165,7 @@
       },
       {
         "name": "label",
-        "ordinal": 13,
+        "ordinal": 15,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -159,7 +176,7 @@
       },
       {
         "name": "price_cop",
-        "ordinal": 14,
+        "ordinal": 16,
         "type_info": "Integer",
         "origin": {
           "Table": {
@@ -182,13 +199,15 @@
       false,
       false,
       false,
+      false,
       true,
       true,
       true,
+      false,
       false,
       false,
       false
     ]
   },
-  "hash": "2574467ac4d5ae03d1924609ef628785e59c62bd381d19026632dc1acc21fef5"
+  "hash": "6137b861557be52403ddd4cf9101c52afffb4f3ef641756c8a688f64d1950d61"
 }

@@ -1,7 +1,7 @@
 //! Asistente: elige una respuesta escrita en el panel. No redacta ni inventa.
 //! Si las palabras de la pregunta no están bien cubiertas, propone seguir por WhatsApp.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use axum::{Json, extract::State, response::{IntoResponse, Response}};
 use serde::Deserialize;
@@ -77,14 +77,14 @@ fn close(a: &str, b: &str) -> bool {
     if a.len().min(b.len()) < 5 || a.len().abs_diff(b.len()) > 1 {
         return false;
     }
+    // Se quita el comienzo igual; de lo que queda, un solo cambio debe explicar la diferencia.
     let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
-    let (ra, rb) = (&a[same..], &b[same..]);
-    match a.len().cmp(&b.len()) {
-        std::cmp::Ordering::Equal => {
-            ra[1..] == rb[1..] || (ra.len() > 1 && ra[0] == rb[1] && ra[1] == rb[0] && ra[2..] == rb[2..])
-        }
-        std::cmp::Ordering::Less => ra == &rb[1..],
-        std::cmp::Ordering::Greater => &ra[1..] == rb,
+    match (a.get(same..), b.get(same..)) {
+        (Some([x, y, ra @ ..]), Some([p, q, rb @ ..])) if x == q && y == p && ra == rb => true,
+        (Some([_, ra @ ..]), Some([_, rb @ ..])) if ra == rb => true,
+        (Some(ra), Some([_, rb @ ..])) if ra == rb => true,
+        (Some([_, ra @ ..]), Some(rb)) => ra == rb,
+        _ => false,
     }
 }
 
@@ -154,29 +154,29 @@ impl Knowledge {
         }
         let n = self.0.len() as f64;
         // Una palabra rara pesa más; una que nadie escribió en el panel pesa el máximo y baja la confianza.
-        let weight: HashMap<&String, f64> = asked
+        let weight: Vec<(&String, f64)> = asked
             .iter()
             .map(|w| {
                 let df = self.0.iter().filter(|e| e.main.iter().chain(&e.extra).any(|m| close(w, m))).count();
                 (w, (1.0 + n / (1.0 + df as f64)).ln())
             })
             .collect();
-        let total: f64 = weight.values().sum();
+        let total: f64 = weight.iter().map(|(_, v)| v).sum();
         let mut best: Option<(f64, (Kind, f64), &Entry)> = None;
         for e in &self.0 {
-            let score: f64 = asked
+            let score: f64 = weight
                 .iter()
-                .map(|w| {
-                    let factor = if e.main.contains(w) {
+                .map(|(w, value)| {
+                    let factor = if e.main.contains(*w) {
                         1.0
                     } else if e.main.iter().any(|m| close(w, m)) {
                         0.9
-                    } else if e.extra.contains(w) {
+                    } else if e.extra.contains(*w) {
                         0.55
                     } else {
                         0.0
                     };
-                    factor * weight[w]
+                    factor * value
                 })
                 .sum::<f64>()
                 / total;

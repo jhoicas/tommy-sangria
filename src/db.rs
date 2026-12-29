@@ -2,6 +2,7 @@
 
 use std::{collections::HashMap, path::Path};
 
+use crate::format::slug;
 use sqlx::{
     SqlitePool,
     sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous},
@@ -39,9 +40,41 @@ impl Texts {
     }
 }
 
-pub async fn settings(db: &SqlitePool) -> sqlx::Result<Texts> {
+/// Ajustes del negocio y ciudades activas: lo que necesita toda página pública.
+#[derive(Clone, Debug, Default)]
+pub struct Settings {
+    texts: Texts,
+    pub zones: Vec<Zone>,
+}
+
+impl std::ops::Deref for Settings {
+    type Target = Texts;
+    fn deref(&self) -> &Texts {
+        &self.texts
+    }
+}
+
+impl Settings {
+    /// «Cali, Jamundí y Yumbo», según las ciudades activas en el panel.
+    pub fn places(&self) -> String {
+        let names: Vec<&str> = self.zones.iter().map(|z| z.name.as_str()).collect();
+        match names.as_slice() {
+            [] => "Cali".into(),
+            [one] => (*one).into(),
+            [first @ .., last] => {
+                let and = if last.to_lowercase().starts_with('i') { "e" } else { "y" };
+                format!("{} {and} {last}", first.join(", "))
+            }
+        }
+    }
+}
+
+pub async fn settings(db: &SqlitePool) -> sqlx::Result<Settings> {
     let rows = sqlx::query!("SELECT key, value FROM settings").fetch_all(db).await?;
-    Ok(Texts(rows.into_iter().map(|r| (r.key, r.value)).collect()))
+    Ok(Settings {
+        texts: Texts(rows.into_iter().map(|r| (r.key, r.value)).collect()),
+        zones: zones(db).await?,
+    })
 }
 
 pub async fn content(db: &SqlitePool) -> sqlx::Result<Texts> {
@@ -69,6 +102,8 @@ pub struct Photo {
     pub id: String,
     pub width: i64,
     pub height: i64,
+    /// Si tiene la versión JPG para compartir.
+    pub share: bool,
 }
 
 impl Photo {
@@ -92,6 +127,7 @@ pub struct Product {
     pub photo: Option<Photo>,
     pub alcoholic: bool,
     pub personalizable: bool,
+    pub updated_at: String,
     pub variants: Vec<Variant>,
 }
 
@@ -126,9 +162,9 @@ pub async fn catalog(db: &SqlitePool) -> sqlx::Result<Catalog> {
     .fetch_all(db)
     .await?;
     let rows = sqlx::query!(
-        r#"SELECT p.id, p.category_id, p.slug, p.name, p.summary, p.description, p.art,
+        r#"SELECT p.id, p.category_id, p.slug, p.name, p.summary, p.description, p.art, p.updated_at,
                   p.alcoholic AS "alcoholic: bool", p.personalizable AS "personalizable: bool",
-                  i.id AS "photo_id?", i.width AS "photo_w?", i.height AS "photo_h?",
+                  i.id AS "photo_id?", i.width AS "photo_w?", i.height AS "photo_h?", i.share IS NOT NULL AS "share!: bool",
                   v.id AS variant_id, v.label, v.price_cop
              FROM products p
              JOIN product_variants v ON v.product_id = p.id AND v.active = 1
@@ -153,11 +189,12 @@ pub async fn catalog(db: &SqlitePool) -> sqlx::Result<Catalog> {
                 description: r.description,
                 art: r.art,
                 photo: match (r.photo_id, r.photo_w, r.photo_h) {
-                    (Some(id), Some(width), Some(height)) => Some(Photo { id, width, height }),
+                    (Some(id), Some(width), Some(height)) => Some(Photo { id, width, height, share: r.share }),
                     _ => None,
                 },
                 alcoholic: r.alcoholic,
                 personalizable: r.personalizable,
+                updated_at: r.updated_at,
                 variants: Vec::new(),
             });
         }
@@ -173,12 +210,19 @@ pub struct Zone {
     pub id: i64,
     pub name: String,
     pub fee_cop: Option<i64>,
+    pub intro: String,
 }
 
-pub async fn zones(db: &SqlitePool) -> sqlx::Result<Vec<Zone>> {
+impl Zone {
+    pub fn path(&self) -> String {
+        format!("/entregas/{}", slug(&self.name))
+    }
+}
+
+async fn zones(db: &SqlitePool) -> sqlx::Result<Vec<Zone>> {
     sqlx::query_as!(
         Zone,
-        "SELECT id, name, fee_cop FROM zones WHERE active = 1 ORDER BY position, id"
+        "SELECT id, name, fee_cop, intro FROM zones WHERE active = 1 ORDER BY position, id"
     )
     .fetch_all(db)
     .await

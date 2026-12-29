@@ -1,0 +1,9 @@
+[Unit]
+Description=Copia diaria de Tommy Sangría
+
+[Timer]
+OnCalendar=*-*-* 03:40:00 America/Bogota
+Persistent=true
+
+[Install]
+WantedBy=timers.target

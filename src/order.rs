@@ -366,7 +366,7 @@ fn new_code() -> Result<String, AppError> {
     const ALPHABET: &[u8; 32] = b"23456789ABCDEFGHJKMNPQRSTUVWXYZ2";
     let mut bytes = [0u8; 6];
     getrandom::fill(&mut bytes).map_err(|e| AppError::Internal(e.to_string()))?;
-    let s: String = bytes.iter().map(|b| char::from(ALPHABET[usize::from(b % 31)])).collect();
+    let s: String = bytes.iter().map(|b| char::from(ALPHABET.get(usize::from(b % 31)).copied().unwrap_or(b'2'))).collect();
     Ok(format!("TS-{s}"))
 }
 

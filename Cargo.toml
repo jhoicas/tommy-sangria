@@ -9,6 +9,7 @@ argon2 = { version = "0.5", features = ["std"] }
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "form", "json", "query", "multipart"] }
 getrandom = "0.3"
 governor = "0.10"
+ipnet = "2"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 maud = { version = "0.28", features = ["axum", "json"] }
 percent-encoding = "2"
@@ -21,7 +22,7 @@ subtle = "2"
 time = { version = "0.3", features = ["parsing", "macros"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync"] }
 tower = { version = "0.5", features = ["util", "limit"] }
-tower-http = { version = "0.6", features = ["compression-br", "compression-gzip", "timeout", "trace", "limit"] }
+tower-http = { version = "0.6", features = ["catch-panic", "compression-br", "compression-gzip", "timeout", "trace", "limit"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 webp = "0.3"

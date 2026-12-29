@@ -1,0 +1,50 @@
+[Unit]
+Description=Tommy Sangría
+After=network.target
+# Nunca deja de reintentar.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+User=tommy
+Group=tommy
+EnvironmentFile=/etc/tommy/tommy.env
+ExecStart=/usr/local/lib/tommy/tommy-sangria
+Restart=always
+RestartSec=2
+TimeoutStopSec=30
+StateDirectory=tommy
+StateDirectoryMode=0700
+UMask=0077
+
+# Solo puede escribir en /var/lib/tommy y hablar con este mismo servidor.
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_INET6
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target

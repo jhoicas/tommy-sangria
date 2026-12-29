@@ -17,11 +17,12 @@ use crate::{
 
 /// (clave, nombre visible, máximo, es párrafo)
 type Block = (&'static str, &'static str, usize, bool);
-const GROUPS: [(&str, &[Block]); 4] = [
+const GROUPS: [(&str, &[Block]); 5] = [
     ("Portada", &[("hero_title", "Título", 80, false), ("hero_text", "Texto", 300, true)]),
     ("Sangrías", &[("sangria_title", "Título de la sección", 80, false), ("sangria_text", "Texto de la sección", 200, true)]),
     ("Otras secciones", &[("extras_title", "Título de tablas y regalos", 80, false), ("how_title", "Título de cómo reservar", 80, false)]),
     ("Cierre", &[("final_title", "Título", 80, false), ("final_text", "Texto", 300, true)]),
+    ("Tratamiento de datos", &[("privacy_text", "Texto de la página de privacidad", 8000, true)]),
 ];
 
 async fn cats(app: &AppState) -> Result<Vec<Category>, AppError> {
@@ -36,7 +37,7 @@ fn texts_view(s: &Session, value: impl Fn(&str) -> String, cats: &[Category], fl
                 fieldset {
                     legend { (title) }
                     @for (key, label, max, long) in blocks {
-                        @if *long { (area(label, key, &value(key), *max, true, "")) } @else { (field(label, key, &value(key), *max, true, "")) }
+                        @if *long { (area(label, key, &value(key), *max, true, if *key == "privacy_text" { "Cada renglón es un párrafo. Empieza un renglón con ## para que sea un título." } else { "" })) } @else { (field(label, key, &value(key), *max, true, "")) }
                     }
                 }
             }

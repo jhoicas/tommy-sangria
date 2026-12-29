@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT id, name, fee_cop FROM zones WHERE active = 1 ORDER BY position, id",
+  "query": "SELECT id, name, fee_cop, intro FROM zones WHERE active = 1 ORDER BY position, id",
   "describe": {
     "columns": [
       {
@@ -35,6 +35,17 @@
             "name": "fee_cop"
           }
         }
+      },
+      {
+        "name": "intro",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "zones",
+            "name": "intro"
+          }
+        }
       }
     ],
     "parameters": {
@@ -43,8 +54,9 @@
     "nullable": [
       false,
       false,
-      true
+      true,
+      false
     ]
   },
-  "hash": "28bc18fa9c8d92db5b19bb2fafcde83a133af339f0f6f7e7ef08deab4cce633e"
+  "hash": "8841b1a4583f1831d284b212dc176f3874b17dc4e155095d2f9ba96940ef3090"
 }

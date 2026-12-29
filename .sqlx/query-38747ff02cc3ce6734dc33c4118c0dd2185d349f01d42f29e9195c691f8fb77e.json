@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT share FROM images WHERE id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "share",
+        "ordinal": 0,
+        "type_info": "Blob",
+        "origin": {
+          "Table": {
+            "table": "images",
+            "name": "share"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "38747ff02cc3ce6734dc33c4118c0dd2185d349f01d42f29e9195c691f8fb77e"
+}

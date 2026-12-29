@@ -42,15 +42,14 @@ async fn render(
     let csrf = Csrf::issue(app, headers)?;
     draft.csrf = csrf.token;
     let settings = db::settings(&app.db).await?;
-    let (catalog, zones, slots, rules) = tokio::try_join!(
+    let (catalog, slots, rules) = tokio::try_join!(
         db::catalog(&app.db),
-        db::zones(&app.db),
         order::slots(&app.db, parse_iso(&draft.date)),
         order::rules(&app.db, &settings, today_bogota())
     )?;
     let status = if errors.is_empty() { StatusCode::OK } else { StatusCode::UNPROCESSABLE_ENTITY };
     let page = views::booking::form(
-        &app.config, &settings, &catalog, &zones, &slots, &rules, &draft, &errors,
+        &app.config, &settings, &catalog, &settings.zones, &slots, &rules, &draft, &errors,
     );
     let mut res = (status, page).into_response();
     if let Some(cookie) = csrf.set_cookie {
@@ -74,13 +73,12 @@ pub async fn submit(
     }
 
     let settings = db::settings(&app.db).await?;
-    let (catalog, zones, slots, rules) = tokio::try_join!(
+    let (catalog, slots, rules) = tokio::try_join!(
         db::catalog(&app.db),
-        db::zones(&app.db),
         order::slots(&app.db, parse_iso(&draft.date)),
         order::rules(&app.db, &settings, today_bogota())
     )?;
-    let new = match order::validate(&draft, &catalog, &zones, &slots, &rules) {
+    let new = match order::validate(&draft, &catalog, &settings.zones, &slots, &rules) {
         Ok(new) => new,
         Err(errors) => return render(&app, &headers, draft, errors).await,
     };

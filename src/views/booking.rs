@@ -3,7 +3,7 @@ use maud::{Html, html};
 use super::{Page, layout};
 use crate::{
     config::Config,
-    db::{Catalog, Texts, Zone},
+    db::{Catalog, Settings, Zone},
     format::{cop, iso, whatsapp_link},
     order::{Draft, Errors, MAX_QTY, Placed, Rules, Slot},
 };
@@ -29,7 +29,7 @@ impl Fields<'_> {
 #[allow(clippy::too_many_arguments)]
 pub fn form(
     config: &Config,
-    settings: &Texts,
+    settings: &Settings,
     catalog: &Catalog,
     zones: &[Zone],
     slots: &[Slot],
@@ -40,7 +40,7 @@ pub fn form(
     let e = Fields(errors);
     let page = Page {
         title: "Reservar | Tommy Sangría",
-        description: "Reserva tu sangría, tabla o regalo con entrega en Cali, Jamundí o Yumbo.",
+        description: "Elige productos, día y franja para reservar tu sangría, tabla o regalo.",
         path: "/reservar",
         noindex: true,
         ..Page::default()
@@ -166,7 +166,7 @@ pub fn form(
     })
 }
 
-pub fn placed(config: &Config, settings: &Texts, o: &Placed) -> Html {
+pub fn placed(config: &Config, settings: &Settings, o: &Placed) -> Html {
     let page = Page {
         title: "Tu reserva | Tommy Sangría",
         description: "Resumen de tu reserva.",

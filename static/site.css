@@ -230,6 +230,10 @@ details p { padding-bottom: 20px; max-width: 40em; }
 .detail .lead { margin-top: 14px; }
 .detail .hint { margin-top: 14px; }
 .crumb { margin-bottom: 14px; }
+.multiline { white-space: pre-line; }
+.city-facts { margin-top: clamp(32px, 5vw, 56px); padding: clamp(20px, 3vw, 32px); border-radius: 22px; background: #f7e6eb; }
+.more-cities { margin-top: clamp(32px, 5vw, 56px); }
+.city-facts ul { margin-top: 12px; display: grid; gap: 8px; }
 @media (min-width: 900px) { .detail { grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; } }
 
 /* Reserva */
@@ -296,6 +300,8 @@ textarea { resize: vertical; display: block; }
 .foot { background: #240410; color: #f3d9e0; padding-block: 48px; }
 .foot-grid { display: grid; gap: 24px; }
 .foot-name { font: 400 1.5rem/1.2 var(--display); color: #fff; }
+.foot-places { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.foot-places a { display: inline-block; padding: 7px 0; }
 .foot-links a { display: inline-block; padding: 7px 0; }
 .legal { font-size: .95rem; }
 @media (min-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr 1.2fr; gap: 48px; } }
